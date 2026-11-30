@@ -1399,9 +1399,56 @@ async function spLoad(){
 }
 
 async function spCreate(r){
- try{var o=await callFlow("CREATE_AUDIT",payload(r,"create")),id=o&&(o.spId||o.ID||o.Id||(o.body&&(o.body.ID||o.body.Id))||(/^\d+$/.test(String(o.id||""))?o.id:""));
-  if(id!=null&&id!==""){r.spId=String(id);r.sync=true}else{r.sync=false;}return true;
- }catch(x){r.sync=false;toast("Save to SharePoint failed: "+(x.message||x));return false}
+  try{
+    var o = await callFlow(
+      "CREATE_AUDIT",
+      payload(r, "create")
+    );
+
+    var id =
+      o?.spId ??
+      o?.ID ??
+      o?.Id ??
+      o?.id ??
+      o?.body?.spId ??
+      o?.body?.ID ??
+      o?.body?.Id ??
+      o?.body?.id ??
+      o?.data?.spId ??
+      o?.data?.ID;
+
+    if(id !== undefined && id !== null && String(id).trim() !== ""){
+      r.spId = String(id).trim();
+      r.sync = true;
+      return true;
+    }
+
+    r.sync = false;
+
+    console.error(
+      "CREATE_AUDIT succeeded but no SharePoint ID was returned:",
+      o
+    );
+
+    toast(
+      "Item created, but SharePoint ID was not returned. " +
+      "Edit and delete will be unavailable until refresh."
+    );
+
+    return false;
+
+  }catch(x){
+    r.sync = false;
+
+    console.error("CREATE_AUDIT error:", x);
+
+    toast(
+      "Save to SharePoint failed: " +
+      (x.message || x)
+    );
+
+    return false;
+  }
 }
 
 async function spUpdate(r){if(!r||!r.spId)return false;try{await callFlow("UPDATE_AUDIT",payload(r,"update"));return true}catch(x){toast("Update failed: "+x.message);return false}}
@@ -1916,20 +1963,89 @@ function readXL(inp){
 }
 function xlDropEvt(ev){ev.preventDefault();var f=ev.dataTransfer.files[0];if(!f)return;var inp=g("xlFile");var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;readXL(inp);}
 
-async function importXL(){if(!xlRows.length){toast("No file loaded");return}
- var n=0,doNotify=g("impNotify")&&g("impNotify").checked,who=(U&&U.name)||"IAD Admin";
- for(var i=0;i<xlRows.length;i++){
-  var rec=mkRec(xlRows[i]);
-  rec.mk=(U&&U.email)||"";
-  rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
-  if(await spCreate(rec)){
-   D.unshift(rec);n++;
-   if(doNotify&&rec.oe&&rec.oe.indexOf("@")>0&&!rec.hist){
-    notifyMany(rec.oe,"[Audit "+rec.id+"] New Finding Assigned","<p>Finding <b>"+e(rec.t)+"</b> has been assigned to "+e(rec.dep)+".</p>").catch(function(){});
-   }
+async function importXL(){
+  if(!xlRows.length){
+    toast("No file loaded");
+    return;
   }
- }
- rd();hide('impM');toast("Successfully imported "+n+" record(s) — ready to Submit for IAD Check");
+
+  var successCount = 0;
+  var failedCount = 0;
+  var doNotify = g("impNotify") &&
+                 g("impNotify").checked;
+  var who = (U && U.name) || "IAD Admin";
+
+  for(var i = 0; i < xlRows.length; i++){
+
+    var rec = mkRec(xlRows[i]);
+
+    rec.mk = (U && U.email) || "";
+
+    rec.lg.push({
+      m: "Import",
+      s: "Draft",
+      n: "Imported into Audit Register. Ready to Submit for IAD Check.",
+      a: who,
+      d: stamp()
+    });
+
+    var created = await spCreate(rec);
+
+    if(created && rec.spId){
+
+      D.unshift(rec);
+      successCount++;
+
+      if(
+        doNotify &&
+        rec.oe &&
+        rec.oe.indexOf("@") > 0 &&
+        !rec.hist
+      ){
+        notifyMany(
+          rec.oe,
+          "[Audit " + rec.id + "] New Finding Assigned",
+          "<p>Finding <b>" + e(rec.t) +
+          "</b> has been assigned to " +
+          e(rec.dep) + ".</p>"
+        ).catch(function(){});
+      }
+
+    }else{
+      failedCount++;
+
+      console.error(
+        "Import failed or missing spId at row " + (i + 1),
+        rec
+      );
+    }
+  }
+
+  /*
+   * Reload everything from SharePoint.
+   * This ensures every imported record receives its real numeric ID.
+   */
+  try{
+    await spLoad();
+  }catch(err){
+    console.error("Reload after import failed:", err);
+  }
+
+  rd();
+  hide("impM");
+
+  if(failedCount > 0){
+    toast(
+      successCount + " record(s) imported. " +
+      failedCount + " record(s) failed or returned no SharePoint ID."
+    );
+  }else{
+    toast(
+      "Successfully imported " +
+      successCount +
+      " record(s). Edit and delete are now available."
+    );
+  }
 }
 
 async function importManual(){var t=g("hf1").value.trim();if(!t){toast("Title is required");return}
