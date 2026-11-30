@@ -832,11 +832,11 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
         <select class="in" id="n3"><option value="">Select Department *</option></select>
       </div>
       <div class="row" style="margin-top:0">
-        <input class="in" id="n4" placeholder="Owner name (auto-fills from Outlook)">
+        <input class="in" id="n4" placeholder="Owner name">
         <input class="in" id="n5" placeholder="Deadline description (e.g., Quarter 4 2026)">
       </div>
       <div>
-        <input class="in" id="n13" type="email" placeholder="Responsible owner email (e.g., owner@phb.com.my) — auto-fills name &amp; dept from Outlook" oninput="scheduleOwnerLookup(this.value)" onblur="lookupOwnerByEmail(this.value)">
+        <input class="in" id="n13" type="email" placeholder="Responsible owner email (e.g., owner@phb.com.my)" oninput="scheduleOwnerLookup(this.value)" onblur="lookupOwnerByEmail(this.value)">
         <div class="lookup-hint" id="ownerLookupStatus"></div>
       </div>
       <div class="row" style="margin-top:0">
