@@ -387,25 +387,21 @@ tr.r:hover { background: var(--soft); }
   white-space: nowrap;
   font-family: Barlow, "Segoe UI", sans-serif;
 }
-/* Auditor Draft: PHB Light Green Tint + Deep Green Text */
 .stg-draft {
   background: var(--g3);
   color: var(--g4);
   border: 1px solid #c5e0a8;
 }
-/* IAD Check: PHB Corporate Navy Solid + Lime Accent Border */
 .stg-iad-check {
   background: var(--navy);
   color: #b7e485;
   border: 1px solid var(--navy-deep);
 }
-/* Pending Head IAD Closure Approval: PHB Deep Green Solid */
 .stg-hod-approval {
   background: var(--g4);
   color: #ffffff;
   border: 1px solid #2b4e05;
 }
-/* Issued To Department: PHB Corporate Green Solid */
 .stg-issued {
   background: var(--g1);
   color: #ffffff;
@@ -974,7 +970,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
           </select>
           <select class="in" id="hf8">
             <option value="Low">Impact: Low</option>
-            <option value="Medium" selected>Likelihood: Medium</option>
+            <option value="Medium" selected>Impact: Medium</option>
             <option value="High">Impact: High</option>
           </select>
         </div>
@@ -1086,7 +1082,7 @@ function stageBadgeHtml(r){
  if(rv==="Issued To Department"||rv==="Approved"){
   return'<span class="stg-pill stg-issued">Issued To Department</span>';
  }
- return'<span class="stg-pill stg-draft">'+(rv||"Draft")+'</span>';
+ return'<span class="stg-pill stg-draft">'+e(rv||"Draft")+'</span>';
 }
 
 function deptList(sel){
@@ -1184,7 +1180,6 @@ function wfBottomButtons(r,dirtyDeptOwner){
  var btns=[];
  var b=function(a,l,c,ic){return'<button type="button" class="btn '+(c||"")+'" onclick="wf(\''+a+'\')">'+(ic||"")+l+'</button>'};
 
- /* HOD IAD ROLE: ONLY 1 APPROVE BUTTON WHEN SUBMITTED FOR CLOSURE (OTHER CARDS VIEW-ONLY) */
  if(isHodIadRole()){
   if(r.st!=="Closed"&&r.ap==="Boss Approval"){
    btns.push(b("cl_boss","Approve Closure & Close","p",SVG.check));
@@ -1192,7 +1187,6 @@ function wfBottomButtons(r,dirtyDeptOwner){
   return btns;
  }
 
- /* IAD ADMIN ROLE */
  if(!isAdminRole())return[];
 
  if(!r.rv||r.rv==="Draft"||r.rv==="In Progress"){
@@ -1335,10 +1329,6 @@ async function wf(a){
     submittedBy:who
    });
    await callFlow("SUBMIT_CLOSURE",closurePayload);
-
-  // Email handled by Power Automate
-
-   
   }else if(T.flow==="ISSUE_DEPARTMENT"){
    await callFlow("ISSUE_DEPARTMENT",{
     spId:String(r.spId),
@@ -1417,7 +1407,6 @@ async function extendOverdue(){
  toast("Extension "+r.ex+" of 3 granted. Status updated to Extended.");
 }
 
-/* Helper to apply inline edits from DOM into record r; returns array of change descriptions */
 function applyInlineDomToRecord(r,silent){
  var sec2Locked=isIssuedToDept(r);
  var changes=[];
@@ -1448,7 +1437,6 @@ function applyInlineDomToRecord(r,silent){
   changes.push("Status: "+displayStatus(oldSt)+" → "+displayStatus(newSt));
  }
 
- /* Section 2 fields: only editable BEFORE issued to department */
  if(!sec2Locked){
   var oldT=r.t,oldIss=r.iss,oldRec=r.rec,oldRm=r.rm;
   var newT=g("ed_t")?g("ed_t").value.trim().toUpperCase():r.t;
@@ -1490,7 +1478,7 @@ async function saveAdminInline(){
 
  var ok=await spUpdate(r);
  if(!ok){
-  toast("Changes were not saved. Check UPDATE_AUDIT flow.");
+  toast("Changes were not saved to SharePoint. Check UPDATE_AUDIT flow.");
   inlineEditing=true;
   dr();
   return;
@@ -1498,27 +1486,27 @@ async function saveAdminInline(){
 
  inlineEditing=false;
  rd();dr();
- toast(changes.length?"Changes saved":"IAD note saved");
+ toast(changes.length?"Changes saved to SharePoint":"IAD note saved to SharePoint");
 }
 
 async function lg(){
  if(!isUserRole()){toast("Only department users can submit monthly updates.");return}
  var r=cur_(),n=g("ln").value.trim();if(!n){toast("Please enter a progress narrative");return}
  r.lg.push({m:g("lm")&&g("lm").value||"Update",s:g("ls").value,n:n,a:U.name,d:stamp()});
- upd("Monthly update posted successfully");
- notifyPic(r,"Monthly update posted","Progress: "+e(r.lg[r.lg.length-1].s)+" - "+e(r.lg[r.lg.length-1].n));
+ var ok=await upd("Monthly update posted successfully");
+ if(ok)notifyPic(r,"Monthly update posted","Progress: "+e(r.lg[r.lg.length-1].s)+" - "+e(r.lg[r.lg.length-1].n));
 }
 
 function isH(r){return!!r.hist||r.st==="Closed"}
 function monthOpts(){var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],d=new Date(),o="";for(var i=-2;i<10;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o+="<option"+(i===0?" selected":"")+">"+M[x.getMonth()]+" "+x.getFullYear()+"</option>"}return o}
-function addLink(){
+async function addLink(){
  var r=cur_();
  if(!r||r.st==="Closed"||isHodIadRole())return;
  var u=g("lu").value.trim();
  if(!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return}
  r.at.push({n:u.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:u});
  g("lu").value="";
- upd("SharePoint link added");
+ await upd("SharePoint link added");
 }
 async function notifyMany(to,subj,html){var l=String(to||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0&&x.indexOf("please")<0});for(var i=0;i<l.length;i++)await notify(l[i],subj,html)}
 function notifyPic(r,what,extra){return notifyMany(CFG.IA_PIC_EMAIL,"[Audit "+r.id+"] "+what,"<p><b>"+e(U.name)+"</b> ("+e(U.dep||"IAD")+") updated this finding.</p><p><b>"+e(r.t)+"</b><br>Status: "+e(r.st)+(extra?"<br>"+extra:"")+"</p>").catch(function(){})}
@@ -1631,7 +1619,7 @@ async function spUpdate(r){
   return true;
  }catch(x){
   console.error("UPDATE_AUDIT failed:",x);
-  toast("Update failed: "+(x.message||x));
+  toast("SharePoint update failed: "+(x.message||x));
   return false;
  }
 }
@@ -1697,7 +1685,7 @@ async function add(){
  if(g("fd"))g("fd").value="";
  hide("addM");
  rd();
- toast(isNew?"Finding saved":"Finding updated");
+ toast(isNew?"Finding saved to SharePoint":"Finding updated in SharePoint");
 }
 
 function classifyRole(rawRole){
@@ -1962,7 +1950,6 @@ function dr(){
  var locked=r.st==="Closed";
  var issued=isIssuedToDept(r);
 
- /* Admin can edit Section 1 anytime (while not closed), and Section 2 ONLY before issued to dept */
  var canEditSec1=ad&&!locked&&inlineEditing;
  var canEditSec2=ad&&!locked&&inlineEditing&&!issued;
 
@@ -1974,7 +1961,6 @@ function dr(){
  var secNum=1;
  var html='';
 
- /* SECTION 1: Finding Overview & Status */
  var depField=canEditSec1
   ?'<select class="in in-fit" id="ed_dep" onchange="checkReissueDirty()">'+deptList(r.dep).map(function(d){return'<option value="'+e(d)+'"'+(d===r.dep?' selected':'')+'>'+e(d)+'</option>'}).join("")+'</select>'
   :'<b>'+e(r.dep)+'</b>';
@@ -2048,7 +2034,6 @@ function dr(){
   +extHtml
  +'</div>';
 
- /* SECTION 2: Audit Issues & Recommendations (Editable before issued to dept; auto-locked once issued) */
  var sec2Badge="";
  if(ad&&!locked){
   sec2Badge=issued
@@ -2076,7 +2061,6 @@ function dr(){
   +'<h4>IAD Remarks</h4>'+rmBody
  +'</div>';
 
- /* SECTION 3: Role-specific action section (Admin notes OR User monthly progress update; HOD IAD view-only) */
  if(ad){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. IAD Notes &amp; Comment</span></div>'
@@ -2090,7 +2074,6 @@ function dr(){
   +'</div>';
  }
 
- /* SECTION 4: Supporting Evidence (Both Admin and User can add or remove links while not closed; optional to submit; HOD IAD view-only) */
  var canModifyAtt=(ad||usr)&&!locked;
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Supporting Evidence (Optional SharePoint Link)</span><span>'+(r.at||[]).length+' link(s)</span></div>'
@@ -2101,13 +2084,11 @@ function dr(){
   }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet (optional).</div>')
  +'</div>';
 
- /* SECTION 5: Unified Audit Trail & Updates (Identical for Admin, HOD IAD, and User) */
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Audit Trail &amp; Updates</span><span>'+all.length+' record(s)</span></div>'
   +LH(all,"No audit trail events recorded yet.")
  +'</div>';
 
- /* FOOTER BUTTONS BY ROLE */
  var leftBtns=[];
  if(ad&&!locked){
   leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
@@ -2138,12 +2119,19 @@ function dr(){
  var n=g("dr").querySelector(".db");if(n)n.scrollTop=y;
 }
 
-function upd(m){sv();rd();dr();toast(m);spUpdate(cur_())}
-function da(i){
+async function upd(m){
+ var r=cur_();
+ var ok=await spUpdate(r);
+ if(!ok)return false;
+ sv();rd();dr();toast(m);
+ return true;
+}
+
+async function da(i){
  var r=cur_();
  if(!r||r.st==="Closed"||isHodIadRole())return;
  r.at.splice(i,1);
- upd("Link removed");
+ await upd("Link removed");
 }
 
 async function del(){
