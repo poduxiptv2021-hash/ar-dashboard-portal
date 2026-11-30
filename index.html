@@ -1748,11 +1748,8 @@ function dr(){
 
  if(ad){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. IAD Notes &amp; Department Updates</span></div>'
-   +'<h4 style="margin-top:0">Add IAD Comment or Recommendation</h4>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. IAD Notes &amp; Comment</span></div>'
    +'<div class="row" style="margin-top:0"><select class="in" id="inT" style="max-width:190px;flex:none"><option>Comment</option><option>Recommendation</option></select><input class="in" id="inX" placeholder="Enter note…"></div>'
-   +'<h4>Department Monthly Status Log</h4>'
-   +LH(uL,"No department updates submitted yet.")
   +'</div>';
  }else{
   html+='<div class="sec-card">'
@@ -1774,9 +1771,9 @@ function dr(){
   }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet.</div>')
  +'</div>';
 
- if(ad&&U&&U.admin){
+ if(ad){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail</span><span style="font-size:12px;font-weight:700;color:var(--mut)">Admin Only</span></div>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. All Audit Trail &amp; Updates</span><span style="font-size:12px;font-weight:700;color:var(--mut)">Admin Only</span></div>'
    +LH(all,"No audit trail events recorded yet.")
   +'</div>';
  }
