@@ -1302,13 +1302,23 @@ async function saveAdminInline(){
   return;
  }
 
- inlineEditing=false;
- if(newDep&&g("fd"))g("fd").value=newDep;
- upd(changes.length?"Changes saved":"IAD note saved");
- var targetEmail=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0})[0]||"";
- if(noteTxt&&targetEmail){
-  notifyMany(targetEmail,"[Audit "+r.id+"] New IAD "+noteType,"<p><b>"+e(r.t)+"</b> ("+e(r.id)+")</p><p>"+e(noteTxt)+"</p>").catch(function(){});
- }
+if(newDep && g("fd")){
+  g("fd").value = newDep;
+}
+
+var ok = await spUpdate(r);
+
+if(!ok){
+  toast("Changes were not saved. Check UPDATE_AUDIT flow.");
+  inlineEditing = true;
+  dr();
+  return;
+}
+
+inlineEditing = false;
+rd();
+dr();
+toast(changes.length ? "Changes saved" : "IAD note saved");
 }
 
 async function lg(){
@@ -1451,17 +1461,77 @@ async function spCreate(r){
   }
 }
 
-async function spUpdate(r){if(!r||!r.spId)return false;try{await callFlow("UPDATE_AUDIT",payload(r,"update"));return true}catch(x){toast("Update failed: "+x.message);return false}}
+async function spUpdate(r){
+  if(!r){
+    toast("Record was not found.");
+    return false;
+  }
+
+  if(!r.spId){
+    console.error("Update blocked because spId is missing:", r);
+
+    toast(
+      "Cannot update: SharePoint item ID is missing. " +
+      "Refresh after fixing LOAD_AUDITS."
+    );
+
+    return false;
+  }
+
+  try{
+    console.log("Updating SharePoint item ID:", r.spId);
+
+    await callFlow(
+      "UPDATE_AUDIT",
+      payload(r, "update")
+    );
+
+    return true;
+
+  }catch(x){
+    console.error("UPDATE_AUDIT failed:", x);
+    toast("Update failed: " + (x.message || x));
+    return false;
+  }
+}
 
 async function spDelete(r){
- if(!r||!r.spId)return true;
- try{
-  await callFlow("DELETE_AUDIT",payload(r,"delete"));
-  return true;
- }catch(x){
-  toast("Delete in SharePoint failed: "+x.message);
-  return false;
- }
+  if(!r){
+    toast("Record was not found.");
+    return false;
+  }
+
+  if(!r.spId){
+    console.error("Delete blocked because spId is missing:", r);
+
+    toast(
+      "Cannot delete: SharePoint item ID is missing. " +
+      "Refresh after fixing LOAD_AUDITS."
+    );
+
+    return false;
+  }
+
+  try{
+    console.log("Deleting SharePoint item ID:", r.spId);
+
+    await callFlow(
+      "DELETE_AUDIT",
+      payload(r, "delete")
+    );
+
+    return true;
+
+  }catch(x){
+    console.error("DELETE_AUDIT failed:", x);
+
+    toast(
+      "Delete in SharePoint failed: " +
+      (x.message || x)
+    );
+
+    return false;
+  }
 }
 
 async function reload(){try{await spLoad();rd();toast("Data refreshed from SharePoint")}catch(x){toast("Refresh failed: "+x.message)}}
@@ -1833,7 +1903,12 @@ function dr(){
  var leftBtns=[];
  if(ad&&!locked){
   leftBtns.push('<button class="btn" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
-  leftBtns.push('<button class="btn '+(inlineEditing?"p":"")+'" onclick="toggleInlineEdit()">'+(inlineEditing?"Done Editing":"Edit")+'</button>');
+  leftBtns.push(
+  '<button class="btn '+(inlineEditing ? "p" : "")+'" ' +
+  'onclick="'+(inlineEditing ? "saveAdminInline()" : "toggleInlineEdit()")+'">' +
+  (inlineEditing ? "Save Changes" : "Edit") +
+  '</button>'
+);
  }else if(ad){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
  }
