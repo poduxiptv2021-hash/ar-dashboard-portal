@@ -1774,9 +1774,9 @@ function dr(){
   }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet.</div>')
  +'</div>';
 
- if(ad){
+ if(ad&&U&&U.admin){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail</span></div>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail</span><span style="font-size:12px;font-weight:700;color:var(--mut)">Admin Only</span></div>'
    +LH(all,"No audit trail events recorded yet.")
   +'</div>';
  }
@@ -1872,7 +1872,7 @@ function mkRec(o){
   lk:String(o.lk||o.Likelihood||o.likelihood||"Medium").trim(),
   im:String(o.im||o.Impact||o.impact||"Medium").trim(),
   rm:String(o.rm||o.IADRemarks||o.iadRemarks||"-").trim(),
-  lg:[],at:[],hist:(status==="Closed"),rv:"Issued To Department",ex:0,oe:String(o.OwnerEmail||o.oe||o["Owner Email"]||"").trim(),due:String(o.DueDate||o.due||"").slice(0,10)};
+  lg:[],at:[],hist:(status==="Closed"),rv:"Draft",ex:0,oe:String(o.oe||o.OwnerEmail||o["Owner Email"]||"").trim(),due:String(o.due||o.DueDate||"").slice(0,10)};
 }
 
 function dlXLTemplate(){
@@ -1915,9 +1915,11 @@ function readXL(inp){
 function xlDropEvt(ev){ev.preventDefault();var f=ev.dataTransfer.files[0];if(!f)return;var inp=g("xlFile");var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;readXL(inp);}
 
 async function importXL(){if(!xlRows.length){toast("No file loaded");return}
- var n=0,doNotify=g("impNotify")&&g("impNotify").checked;
+ var n=0,doNotify=g("impNotify")&&g("impNotify").checked,who=(U&&U.name)||"IAD Admin";
  for(var i=0;i<xlRows.length;i++){
   var rec=mkRec(xlRows[i]);
+  rec.mk=(U&&U.email)||"";
+  rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
   if(await spCreate(rec)){
    D.unshift(rec);n++;
    if(doNotify&&rec.oe&&rec.oe.indexOf("@")>0&&!rec.hist){
@@ -1925,12 +1927,15 @@ async function importXL(){if(!xlRows.length){toast("No file loaded");return}
    }
   }
  }
- rd();hide('impM');toast("Successfully imported "+n+" record(s)");
+ rd();hide('impM');toast("Successfully imported "+n+" record(s) — ready to Submit for IAD Check");
 }
 
 async function importManual(){var t=g("hf1").value.trim();if(!t){toast("Title is required");return}
+ var who=(U&&U.name)||"IAD Admin";
  var rec=mkRec({t:t,cy:g("hf2").value,dep:g("hf3").value,own:g("hf4").value,dl:g("hf5").value,st:g("hf6").value,lk:g("hf7").value,im:g("hf8").value,iss:g("hf9").value,rec:g("hf10").value,rm:g("hf11").value});
- if(!(await spCreate(rec)))return;D.unshift(rec);rd();hide('impM');toast("Manual record saved successfully");
+ rec.mk=(U&&U.email)||"";
+ rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
+ if(!(await spCreate(rec)))return;D.unshift(rec);rd();hide('impM');toast("Manual record saved — ready to Submit for IAD Check");
 }
 
 g("tb").addEventListener("click",function(ev){var t=ev.target.closest("tr[data-id]");if(t)op(t.getAttribute("data-id"))});
