@@ -1061,9 +1061,10 @@ function displayStatus(s){return s==="Closed"?"Resolved (Closed)":s}
 async function notify(to,subject,html){var p={toEmail:to,subject:subject,body:html,sentBy:U&&U.email};if(isSet(CFG.F_NOTIFY))return callFlow("NOTIFY",p);if(isSet(CFG.F_SEND_EMAIL))return callFlow("SEND_EMAIL",p);throw new Error("F_NOTIFY: please input the api")}
 function stamp(){return new Date().toLocaleString("en-MY",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}
 
-/* ===== ROLE HELPERS (ADMIN vs HOD_IAD vs USER) ===== */
+/* ===== ROLE HELPERS (ADMIN vs HOD_IAD vs HOD_IT vs USER) ===== */
 function isAdminRole(){return!!(U&&U.role==="ADMIN")}
 function isHodIadRole(){return!!(U&&U.role==="HOD_IAD")}
+function isHodItRole(){return!!(U&&(U.role==="HOD_IT"||(U.role==="HOD"&&deptMatches(U.dep,"Information Technology Department"))))}
 function isUserRole(){return!!(U&&U.role==="USER")}
 function isPrivilegedViewer(){return isAdminRole()||isHodIadRole()}
 function isIssuedToDept(r){
@@ -1180,6 +1181,13 @@ function wfBottomButtons(r,dirtyDeptOwner){
  var btns=[];
  var b=function(a,l,c,ic){return'<button type="button" class="btn '+(c||"")+'" onclick="wf(\''+a+'\')">'+(ic||"")+l+'</button>'};
 
+ if(isHodItRole()){
+  if(r.st!=="Closed"){
+   btns.push(b("hod_it_approve","Approve & Resolve","p",SVG.check));
+  }
+  return btns;
+ }
+
  if(isHodIadRole()){
   if(r.st!=="Closed"&&r.ap==="Boss Approval"){
    btns.push(b("cl_boss","Approve Closure & Close","p",SVG.check));
@@ -1235,6 +1243,7 @@ async function wf(a){
  if(!r){toast("Record not found.");return;}
  if(!r.spId||String(r.spId).trim()===""){toast("Cannot continue: SharePoint item ID (spId) is missing.");return;}
  if(a==="cl_boss"&&!isHodIadRole()){toast("Only Head of IAD (HOD IAD) can approve final closure.");return;}
+ if(a==="hod_it_approve"&&!isHodItRole()){toast("Only HOD IT can approve and resolve IT findings.");return;}
 
  var who=(U&&U.name)||"";
  var firstEmail=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0})[0]||"";
@@ -1292,6 +1301,13 @@ async function wf(a){
    value:"",
    recipientEmail:firstEmail,
    note:"Closure approved by Head of IAD ("+who+"). Finding resolved and closed."
+  },
+  hod_it_approve:{
+   flow:"UPDATE_AUDIT",
+   field:"ap",
+   value:"",
+   recipientEmail:CFG.IA_PIC_EMAIL,
+   note:"Approved & resolved by HOD IT ("+who+"). Finding locked as Resolved (Closed)."
   }
  }[a];
  if(!T)return;
@@ -1305,10 +1321,10 @@ async function wf(a){
 
  r[T.field]=T.value;
  if(a==="submit_review"&&r.st!=="Closed"){r.st="Open";r.hist=false;}
- if(a==="cl_boss"){r.st="Closed";r.hist=true;}
+ if(a==="cl_boss"||a==="hod_it_approve"){r.st="Closed";r.hist=true;}
 
  r.lg=r.lg||[];
- r.lg.push({m:"Workflow",s:T.value||a,n:T.note,a:who,d:stamp()});
+ r.lg.push({m:a==="hod_it_approve"?"HOD IT Approval":"Workflow",s:a==="hod_it_approve"?"Resolved (Closed)":(T.value||a),n:T.note,a:who,d:stamp()});
  inlineEditing=false;
 
  try{
@@ -1345,15 +1361,15 @@ async function wf(a){
     submittedBy:String(who||"")
    });
   }else{
-   await callFlow("UPDATE_AUDIT",Object.assign({},payload(r,"workflow"),{
+   await callFlow("UPDATE_AUDIT",Object.assign({},payload(r,a==="hod_it_approve"?"hod_it_approve":"workflow"),{
     recipientEmail:String(T.recipientEmail||""),
     notificationSubject:"[Audit "+r.id+"] "+T.note,
     notificationMessage:T.note,
     submittedBy:who
    }));
-   if(a==="cl_boss"&&T.recipientEmail){
+   if((a==="cl_boss"||a==="hod_it_approve")&&T.recipientEmail){
     notifyMany(T.recipientEmail,"[Audit "+r.id+"] Finding Closed & Resolved",
-     "<p>Audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> has been approved for closure by Head of IAD ("+e(who)+") and is now marked as <b>Resolved (Closed)</b>.</p>"
+     "<p>Audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> has been approved and marked as <b>Resolved (Closed)</b> by "+e(who)+".</p>"
     ).catch(function(){});
    }
   }
@@ -1362,6 +1378,7 @@ async function wf(a){
   if(a==="submit_review")toast("Finding submitted for IAD Check.");
   else if(a==="iad_approve_issue"||a==="reissue")toast("Finding approved & issued to department."+(T.recipientEmail?"":" (Note: no OwnerEmail set)"));
   else if(a==="cl_ia")toast("Closure submitted to Head of IAD"+(hodEmail?" ("+hodEmail+")":"")+".");
+  else if(a==="hod_it_approve")toast("Approved by HOD IT. Card is now Resolved and locked.");
   else if(a==="cl_boss")toast("Approved by Head of IAD. Finding moved to Resolved.");
  }catch(error){
   r.rv=oldValues.rv;
@@ -1374,6 +1391,19 @@ async function wf(a){
   console.error("Workflow failed:",error);
   toast("Power Automate workflow error: "+(error.message||error));
  }
+}
+
+async function postHodComment(){
+ var r=cur_();
+ if(!r||!isHodItRole()||r.st==="Closed")return;
+ var el=g("hodCommentInput");
+ var txt=el?el.value.trim():"";
+ if(!txt){toast("Please enter a comment");return;}
+ r.lg=r.lg||[];
+ r.lg.push({m:"HOD IT Comment",s:"Comment",n:txt,a:U.name,d:stamp()});
+ if(el)el.value="";
+ var ok=await upd("Comment added to audit trail");
+ if(ok)notifyPic(r,"HOD IT added a comment","Comment: "+e(txt));
 }
 
 async function extendOverdue(){
@@ -1501,7 +1531,7 @@ function isH(r){return!!r.hist||r.st==="Closed"}
 function monthOpts(){var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],d=new Date(),o="";for(var i=-2;i<10;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o+="<option"+(i===0?" selected":"")+">"+M[x.getMonth()]+" "+x.getFullYear()+"</option>"}return o}
 async function addLink(){
  var r=cur_();
- if(!r||r.st==="Closed"||isHodIadRole())return;
+ if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole())return;
  var u=g("lu").value.trim();
  if(!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return}
  r.at.push({n:u.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:u});
@@ -1528,6 +1558,9 @@ function deptMatches(findingDept,userDept){
 function vis(r){
  if(!U)return false;
  if(isAdminRole()||isHodIadRole())return true;
+ if(isHodItRole()){
+  return deptMatches(r.dep,"Information Technology Department")||deptMatches(r.dep,U.dep);
+ }
  var issued=isIssuedToDept(r);
  if(!issued)return false;
  var emailOk=String(r.oe||"").toLowerCase().split(/[;, ]+/).indexOf(String(U.email||"").toLowerCase())>=0;
@@ -1688,27 +1721,33 @@ async function add(){
  toast(isNew?"Finding saved to SharePoint":"Finding updated in SharePoint");
 }
 
-function classifyRole(rawRole){
+function classifyRole(rawRole,dep){
  var rl=String(rawRole||"").trim().toLowerCase();
  if(!rl)return"USER";
- if(rl==="hod iad"||rl==="hod_iad"||rl==="head of iad"||rl==="head iad"||rl.indexOf("hod")>=0||rl.indexOf("head")>=0)return"HOD_IAD";
+ if(rl==="hod iad"||rl==="hod_iad"||rl==="head of iad"||rl==="head iad")return"HOD_IAD";
+ if(rl==="hod it"||rl==="hod_it"||rl==="head of it"||rl==="head it")return"HOD_IT";
+ if(rl==="hod"||rl.indexOf("hod")>=0||rl.indexOf("head")>=0){
+  if(deptMatches(dep,"Information Technology Department"))return"HOD_IT";
+  return"HOD_IAD";
+ }
  if(rl==="admin"||rl==="iad admin")return"ADMIN";
  return"USER";
 }
 
-async function getRole(email){
+async function getRole(email,fallbackDep){
  var r=await callFlow("GET_USER_ROLE",{email:email});
  var role=r.role||r.Role||"";
+ var dep=r.department||r.Department||fallbackDep||"";
  var a=r.active!==undefined?r.active:r.Active;
  var hodEm=r.hodEmail||r.HodEmail||r.headIadEmail||"";
  if(hodEm&&String(hodEm).indexOf("@")>0)HOD_IAD_EMAIL=String(hodEm).trim().toLowerCase();
  return{
   found:!!role,
   role:role,
-  roleCode:classifyRole(role),
+  roleCode:classifyRole(role,dep),
   active:a===undefined||a===true||a==="true"||a==="Yes"||a===1,
   name:r.name||r.Title||"",
-  dep:r.department||r.Department||""
+  dep:dep
  };
 }
 
@@ -1723,20 +1762,21 @@ async function login(){
    name=me.displayName||name;
    dep=me.department||me.officeLocation||"";
   }catch(x){}
-  var ro=await getRole(email);
+  var ro=await getRole(email,dep);
   var roleCode=ro.found?ro.roleCode:"USER";
   if((roleCode==="ADMIN"||roleCode==="HOD_IAD")&&!ro.active){
    er.textContent="Your IAD account is inactive.";
    return;
   }
   if(roleCode==="HOD_IAD")HOD_IAD_EMAIL=email;
-  dep=ro.dep||dep;
+  dep=ro.dep||dep||(roleCode==="HOD_IT"?"Information Technology Department":"");
   U={
    email:email,
    name:ro.name||name,
    dep:(roleCode==="ADMIN"||roleCode==="HOD_IAD")?"":dep,
    admin:roleCode==="ADMIN",
    hodIad:roleCode==="HOD_IAD",
+   hodIt:roleCode==="HOD_IT",
    role:roleCode
   };
   await enter();
@@ -1747,7 +1787,7 @@ async function login(){
 
 async function enter(){
  document.body.classList.add("auth");g("lgn").style.display="none";
- var roleLabel=isHodIadRole()?"Head of IAD (HOD IAD)":(isAdminRole()?"IAD Admin":(U.dep?"Dept · "+e(U.dep):"Staff · "+e(U.email)));
+ var roleLabel=isHodIadRole()?"Head of IAD (HOD IAD)":(isHodItRole()?"HOD IT · "+e(U.dep||"IT"):(isAdminRole()?"IAD Admin":(U.dep?"Dept · "+e(U.dep):"Staff · "+e(U.email))));
  g("uchip").innerHTML="<b>"+e(U.name)+"</b><br><span style='opacity:.8'>"+roleLabel+"</span>";
  setP(U.role);
  try{await spLoad()}catch(x){D=[];toast("SharePoint load warning: "+x.message)}
@@ -1946,6 +1986,7 @@ function dr(){
  var r=cur_();if(!r)return;
  var ad=isAdminRole();
  var hod=isHodIadRole();
+ var hodIt=isHodItRole();
  var usr=isUserRole();
  var locked=r.st==="Closed";
  var issued=isIssuedToDept(r);
@@ -1960,6 +2001,10 @@ function dr(){
  var hasExt=(r.ex||0)>0;
  var secNum=1;
  var html='';
+
+ if(locked){
+  html+='<div class="box" style="margin-bottom:16px;background:var(--g3);border-color:#c5e0a8;color:var(--g4);font-weight:700">This finding is Resolved (Closed) and locked.</div>';
+ }
 
  var depField=canEditSec1
   ?'<select class="in in-fit" id="ed_dep" onchange="checkReissueDirty()">'+deptList(r.dep).map(function(d){return'<option value="'+e(d)+'"'+(d===r.dep?' selected':'')+'>'+e(d)+'</option>'}).join("")+'</select>'
@@ -2066,6 +2111,11 @@ function dr(){
    +'<div class="sec-title"><span>'+(secNum++)+'. IAD Notes &amp; Comment</span></div>'
    +'<div class="row" style="margin-top:0"><select class="in" id="inT" style="max-width:190px;flex:none"><option>Comment</option><option>Recommendation</option></select><input class="in" id="inX" placeholder="Enter note…"></div>'
   +'</div>';
+ }else if(hodIt&&!locked){
+  html+='<div class="sec-card">'
+   +'<div class="sec-title"><span>'+(secNum++)+'. HOD IT Comments</span></div>'
+   +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
+  +'</div>';
  }else if(usr&&!locked){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Update</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Optional attachment below</span></div>'
@@ -2085,7 +2135,7 @@ function dr(){
  +'</div>';
 
  html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Audit Trail &amp; Updates</span><span>'+all.length+' record(s)</span></div>'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+all.length+' record(s)</span></div>'
   +LH(all,"No audit trail events recorded yet.")
  +'</div>';
 
@@ -2093,6 +2143,8 @@ function dr(){
  if(ad&&!locked){
   leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
   leftBtns.push('<button class="btn '+(inlineEditing?"p":"")+'" type="button" onclick="'+(inlineEditing?"saveAdminInline()":"toggleInlineEdit()")+'">'+(inlineEditing?"Save Changes":"Edit")+'</button>');
+ }else if(hodIt){
+  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Resolved and locked.":"HOD IT: add comments or approve to resolve & lock.")+'</span>');
  }else if(hod){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(r.ap==="Boss Approval"&&!locked?"Pending your Head of IAD closure approval.":"View-only mode (Head of IAD).")+'</span>');
  }else if(locked){
@@ -2103,7 +2155,7 @@ function dr(){
  if(usr&&!locked){
   rightBtns.push('<button class="btn p" type="button" onclick="lg()">Submit Update</button>');
  }
- var wfBtns=(ad||hod)?wfBottomButtons(r,false):[];
+ var wfBtns=(ad||hod||hodIt)?wfBottomButtons(r,false):[];
 
  var foot='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+leftBtns.join("")+'</div>'
          +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end">'
@@ -2129,7 +2181,7 @@ async function upd(m){
 
 async function da(i){
  var r=cur_();
- if(!r||r.st==="Closed"||isHodIadRole())return;
+ if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole())return;
  r.at.splice(i,1);
  await upd("Link removed");
 }
@@ -2285,3 +2337,4 @@ rd();boot();
 </script>
 </body>
 </html>
+```[cite: 13]
