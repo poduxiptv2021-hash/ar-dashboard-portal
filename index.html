@@ -368,27 +368,11 @@ tr.r:hover { background: var(--soft); }
   font-weight: 700;
   white-space: nowrap;
 }
-.s-Open { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-.s-In-Progress { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
-.s-Extended { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
-.s-Overdue { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-.s-Closed { background: var(--g3); color: var(--g4); border: 1px solid #cce5b5; }
-.stg-chip {
-  display: inline-block;
-  font-size: 11px;
-  padding: 1px 7px;
-  border-radius: 5px;
-  font-weight: 700;
-  font-family: var(--mono);
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-.stg-chip.draft {
-  background: #fef9c3;
-  color: #854d0e;
-  border-color: #fde047;
-}
+.s-Open { background: #e0e7ff; color: #1e3a8a; }
+.s-In-Progress { background: #e0f2fe; color: #075985; }
+.s-Extended { background: #ede9fe; color: #5b21b6; }
+.s-Overdue { background: #fee2e2; color: #b91c1c; }
+.s-Closed { background: var(--g3); color: var(--g4); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 
 /* ===== CLEAN SINGLE-PAGE DETAIL MODAL ===== */
@@ -736,7 +720,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
     <div class="kpis" id="kp"></div>
   </section>
 
-  <!-- ALL-TICKETS QUEUE (NO DEPT GROUPING, WITH RESOLVED TAB) -->
+  <!-- ALL-TICKETS QUEUE -->
   <section id="s2" class="priv">
     <div class="sh">
       <span class="eb2">Tickets Queue</span>
@@ -998,7 +982,7 @@ var CFG={USERS_LIST_URL:"",
  IA_PIC_EMAIL:"haliza@phb.com.my",
  IA_BOSS_EMAIL:"haliza@phb.com.my",
  FLOW_AUTH:"url",
- F_SUBMIT_IAD_CHECK:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/22/workflows/9f24bf36c14b41b4a8d9257b1d3f4f4a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6LFm6KOpN3gnJAri7Gton9QmppDPyeiPZzl-LclmqrA",
+F_SUBMIT_IAD_CHECK:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/22/workflows/9f24bf36c14b41b4a8d9257b1d3f4f4a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6LFm6KOpN3gnJAri7Gton9QmppDPyeiPZzl-LclmqrA",
  F_ISSUE_DEPARTMENT:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/f70eded5dbe5411da01a11c5304a8e54/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T_Str5Jtm1HDw9Qnwb6dGuK0WN5ECDKYJgUFX5FuXUQ",
  F_SUBMIT_CLOSURE:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/03/workflows/01b26242a84c44faac0019b07b0794fd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=B3kl8_z0rTMXJCTNLc8KnhNtk5PQLDh-NFaC95BXA3E"
 };
@@ -1142,7 +1126,7 @@ function setQueueMode(mode){
 function wfBottomButtons(r,dirtyDeptOwner){
  if(!U||!U.admin)return[];
  var btns=[];
- var b=function(a,l,c,ic){return'<button class="btn '+(c||"")+'" onclick="wf(\''+a+'\')">'+(ic||"")+l+'</button>'};
+ var b=function(a,l,c,ic){return'<button type="button" class="btn '+(c||"")+'" onclick="wf(\''+a+'\')">'+(ic||"")+l+'</button>'};
 
  if(!r.rv||r.rv==="Draft"||r.rv==="In Progress"){
   btns.push(b("submit_review","Submit for IAD Check","p",SVG.send));
@@ -1151,7 +1135,7 @@ function wfBottomButtons(r,dirtyDeptOwner){
  }else if(dirtyDeptOwner){
   btns.push(b("reissue","Re-Issue to Department","v",SVG.send));
  }else{
-  btns.push('<button class="btn" onclick="saveAdminInline()">Save Changes</button>');
+  btns.push('<button type="button" class="btn" onclick="saveAdminInline()">Save Changes</button>');
  }
 
  if(r.st!=="Closed"){
@@ -1167,10 +1151,15 @@ function wfBottomButtons(r,dirtyDeptOwner){
 async function wf(a){
  var r=cur_();
  if(!r){toast("Record not found.");return;}
- if(!r.spId){toast("Cannot continue because the SharePoint item ID is missing.");return;}
+ if(!r.spId||String(r.spId).trim()===""){toast("Cannot continue: SharePoint item ID (spId) is missing.");return;}
 
  var who=(U&&U.name)||"";
  var firstEmail=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0})[0]||"";
+
+ if((a==="iad_approve_issue"||a==="reissue")&&!firstEmail){
+  var edOe=g("ed_oe")?g("ed_oe").value.trim():"";
+  firstEmail=edOe.split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0})[0]||"";
+ }
 
  var oldValues={
   rv:r.rv,
@@ -1182,7 +1171,7 @@ async function wf(a){
 
  var T={
   submit_review:{
-   flow:"SUBMIT_IAD_CHECK",
+   flow:isSet(CFG.F_SUBMIT_IAD_CHECK)?"SUBMIT_IAD_CHECK":"UPDATE_AUDIT",
    field:"rv",
    value:"IAD Check",
    recipientEmail:CFG.IA_PIC_EMAIL,
@@ -1203,7 +1192,7 @@ async function wf(a){
    note:"Finding re-issued to "+r.dep+" ("+r.own+") by "+who+"."
   },
   cl_ia:{
-   flow:"SUBMIT_CLOSURE",
+   flow:isSet(CFG.F_SUBMIT_CLOSURE_HEAD_IAD)?"SUBMIT_CLOSURE_HEAD_IAD":"UPDATE_AUDIT",
    field:"ap",
    value:"Boss Approval",
    recipientEmail:CFG.IA_BOSS_EMAIL,
@@ -1242,9 +1231,16 @@ async function wf(a){
  inlineEditing=false;
 
  try{
-  if(T.flow==="SUBMIT_IAD_CHECK"&&isSet(CFG.F_SUBMIT_IAD_CHECK)){
+  if(T.flow==="SUBMIT_IAD_CHECK"){
    await callFlow("SUBMIT_IAD_CHECK",Object.assign({},payload(r,"submit_review"),{
     recipientEmail:String(T.recipientEmail||""),
+    notificationSubject:"[Audit "+r.id+"] "+T.note,
+    notificationMessage:T.note,
+    submittedBy:who
+   }));
+  }else if(T.flow==="SUBMIT_CLOSURE_HEAD_IAD"){
+   await callFlow("SUBMIT_CLOSURE_HEAD_IAD",Object.assign({},payload(r,"submit_closure_head_iad"),{
+    recipientEmail:String(T.recipientEmail||CFG.IA_BOSS_EMAIL||""),
     notificationSubject:"[Audit "+r.id+"] "+T.note,
     notificationMessage:T.note,
     submittedBy:who
@@ -1264,21 +1260,6 @@ async function wf(a){
     monthlyLog:JSON.stringify(r.lg||[]),
     submittedBy:String(who||"")
    });
-  }else if(T.flow==="SUBMIT_CLOSURE"&&isSet(CFG.F_SUBMIT_CLOSURE)){
-   await callFlow("SUBMIT_CLOSURE",{
-    spId:String(r.spId),
-    auditId:String(r.id||""),
-    title:String(r.t||""),
-    department:String(r.dep||""),
-    owner:String(r.own||""),
-    recipientEmail:String(T.recipientEmail||""),
-    status:String(r.st||""),
-    approvalStage:String(r.ap||""),
-    monthlyLog:JSON.stringify(r.lg||[]),
-    notificationSubject:"[Audit "+r.id+"] "+T.note,
-    notificationMessage:T.note,
-    submittedBy:String(who||"")
-   });
   }else{
    await callFlow("UPDATE_AUDIT",Object.assign({},payload(r,"workflow"),{
     recipientEmail:String(T.recipientEmail||""),
@@ -1290,8 +1271,8 @@ async function wf(a){
 
   rd();dr();
   if(a==="submit_review")toast("Finding submitted for IAD Check.");
-  else if(a==="iad_approve_issue"||a==="reissue")toast("Finding issued to department and notification sent.");
-  else if(a==="cl_ia")toast("Closure submitted to Head IAD.");
+  else if(a==="iad_approve_issue"||a==="reissue")toast("Finding approved & issued to department via Power Automate."+(T.recipientEmail?"":" (Note: no OwnerEmail set)"));
+  else if(a==="cl_ia")toast("Closure submitted to Head IAD via Power Automate.");
   else if(a==="cl_boss")toast("Finding moved to Resolved.");
  }catch(error){
   r.rv=oldValues.rv;
@@ -1302,7 +1283,7 @@ async function wf(a){
   inlineEditing=false;
   rd();dr();
   console.error("Workflow failed:",error);
-  toast("Workflow failed. No status change was applied: "+(error.message||error));
+  toast("Power Automate workflow error: "+(error.message||error));
  }
 }
 
@@ -1456,9 +1437,11 @@ function findArr(o,d){d=d||0;if(Array.isArray(o))return o;if(typeof o==="string"
 
 function toItem(r){
  var p=function(k){var v=r[k];if(v==null)v=r[FM[k]];if(v==null&&r.fields)v=r.fields[FM[k]];if(v&&typeof v==="object"&&!Array.isArray(v)&&v.Value!==undefined)v=v.Value;return v};
- var rid=r.spId!=null?r.spId:(r.ID!=null?r.ID:(r.Id!=null?r.Id:(r.id!=null&&/^\d+$/.test(String(r.id))?r.id:"")));
- var aid=r[FM.id]||(r.fields&&r.fields[FM.id])||(r.id!=null&&!/^\d+$/.test(String(r.id))?r.id:"")||r.auditId||"";
- var st=String(p("st")||"Open"),o={spId:String(rid),id:String(aid)||("SP-"+rid),t:p("t")||"",cy:p("cy")||"-",dep:p("dep")||"",own:p("own")||"-",oe:p("oe")||"",dl:p("dl")||"-",due:p("due")?String(p("due")).slice(0,10):"",st:st,lk:p("lk")||"Medium",im:p("im")||"Medium",iss:p("iss")||"-",rec:p("rec")||"-",rm:p("rm")||"-",ap:p("ap")||"",rv:p("rv")||"",mk:p("mk")||"",ex:Number(p("ex"))||0,lg:[],at:[]};
+ var rawSpId=r.spId!=null?r.spId:(r.ID!=null?r.ID:(r.Id!=null?r.Id:(r.itemId!=null?r.itemId:(r.fields&&(r.fields.ID!=null?r.fields.ID:r.fields.Id))!=null?(r.fields.ID!=null?r.fields.ID:r.fields.Id):(r.id!=null&&/^\d+$/.test(String(r.id).trim())?r.id:""))));
+ if(rawSpId&&typeof rawSpId==="object"&&rawSpId.Value!==undefined)rawSpId=rawSpId.Value;
+ var rid=rawSpId!=null?String(rawSpId).trim():"";
+ var aid=r[FM.id]||(r.fields&&r.fields[FM.id])||(r.id!=null&&!/^\d+$/.test(String(r.id).trim())?r.id:"")||r.auditId||"";
+ var st=String(p("st")||"Open"),o={spId:rid,id:String(aid)||("SP-"+(rid||"NEW")),t:p("t")||"",cy:p("cy")||"-",dep:p("dep")||"",own:p("own")||"-",oe:p("oe")||"",dl:p("dl")||"-",due:p("due")?String(p("due")).slice(0,10):"",st:st,lk:p("lk")||"Medium",im:p("im")||"Medium",iss:p("iss")||"-",rec:p("rec")||"-",rm:p("rm")||"-",ap:p("ap")||"",rv:p("rv")||"",mk:p("mk")||"",ex:Number(p("ex"))||0,lg:[],at:[]};
  var h=p("hist");o.hist=h===true||h==="true"||h==="Yes"||st==="Closed";
  ["lg","at"].forEach(function(k){var v=p(k);if(Array.isArray(v))o[k]=v;else{try{var j=JSON.parse(v||"[]");o[k]=Array.isArray(j)?j:[]}catch(x){o[k]=[]}}});
  return o;
@@ -1500,9 +1483,9 @@ async function spCreate(r){
 
 async function spUpdate(r){
  if(!r){toast("Record was not found.");return false;}
- if(!r.spId){
+ if(!r.spId||String(r.spId).trim()===""){
   console.error("Update blocked because spId is missing:",r);
-  toast("Cannot update: SharePoint item ID is missing. Refresh after fixing LOAD_AUDITS.");
+  toast("Cannot update: SharePoint item ID (spId) is missing.");
   return false;
  }
  try{
@@ -1517,26 +1500,25 @@ async function spUpdate(r){
 
 async function spDelete(r){
  if(!r){toast("Record was not found.");return false;}
- if(!r.spId){
+ var cleanSpId=String(r.spId||"").trim();
+ if(!cleanSpId){
   console.error("Missing SharePoint ID:",r);
-  toast("Cannot delete because the SharePoint item ID is missing.");
+  toast("Cannot delete: SharePoint item ID (spId) is missing on this record.");
   return false;
  }
- var numId=/^\d+$/.test(String(r.spId).trim())?Number(String(r.spId).trim()):String(r.spId).trim();
  try{
   const result=await callFlow("DELETE_AUDIT",{
-   spId:String(r.spId),
-   ID:numId,
-   Id:numId,
+   spId:cleanSpId,
+   ID:cleanSpId,
    auditId:String(r.id||""),
-   AuditID:String(r.id||""),
-   title:String(r.t||"")
+   title:String(r.t||""),
+   deletedBy:(U&&U.email)||""
   });
   console.log("Delete result:",result);
   return true;
  }catch(error){
   console.error("DELETE_AUDIT error:",error);
-  toast("Delete in SharePoint failed: "+(error.message||error));
+  toast("Delete failed in Power Automate: "+(error.message||error));
   return false;
  }
 }
@@ -1650,8 +1632,8 @@ function rep(){
  });
 
  var stMeta=[
-  {k:"Open",lbl:"Open",col:"#0284c7"},
-  {k:"In Progress",lbl:"In Progress",col:"#4f46e5"},
+  {k:"Open",lbl:"Open",col:"#4f46e5"},
+  {k:"In Progress",lbl:"In Progress",col:"#0284c7"},
   {k:"Extended",lbl:"Extended",col:"#7c3aed"},
   {k:"Overdue",lbl:"Overdue",col:"#b91c1c"},
   {k:"Closed",lbl:"Resolved",col:"#51920A"}
@@ -1684,4 +1666,409 @@ function rep(){
    +agMeta.map(function(m){
      var pct=Math.round((m.val/maxAg)*100);
      return'<div class="vbar-col"><div class="vbar-val">'+m.val+'</div><div class="vbar-fill" data-h="'+pct+'" style="height:0%;background:'+m.col+'"></div></div>';
-    }).
+    }).join("")
+   +'</div><div style="display:flex;justify-content:space-around;gap:12px;padding:0 12px">'
+   +agMeta.map(function(m){return'<div class="vbar-lbl" style="flex:1;max-width:72px">'+m.lbl+'</div>'}).join("")
+   +'</div></div>';
+ }
+
+ var ks=Object.keys(dm).sort(function(a,b){return dm[b].t-dm[a].t});
+ var maxDept=Math.max(1,ks.length?dm[ks[0]].t:1);
+ var segColors={Open:"#4f46e5","In Progress":"#0284c7",Extended:"#7c3aed",Overdue:"#b91c1c",Closed:"#51920A"};
+ g("rp").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">'
+  +'<div><h3 style="margin:0 0 4px;font-size:18px;color:var(--navy);font-weight:800">Department Findings Breakdown</h3>'
+  +'<p style="margin:0;color:var(--mut);font-size:14px">Stacked bar comparison by status across all departments.</p></div>'
+  +'<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;font-weight:700">'
+  +stMeta.map(function(m){return'<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:'+m.col+';display:inline-block"></i>'+m.lbl+'</span>'}).join("")
+  +'</div></div>'
+  +(ks.length?ks.map(function(k){
+    var d=dm[k];
+    var segs=sts.map(function(st){
+     var v=d[st]||0;
+     if(!v)return"";
+     var w=(v/maxDept)*100;
+     return'<i title="'+e(displayStatus(st))+': '+v+'" style="display:inline-block;height:100%;width:'+w+'%;background:'+segColors[st]+'"></i>';
+    }).join("");
+    return'<div class="hb" style="grid-template-columns:minmax(160px,320px) 1fr 44px"><span title="'+e(k)+'">'+e(k)+'</span><div class="bt" style="display:flex;height:14px">'+segs+'</div><b>'+d.t+'</b></div>';
+   }).join(""):'<div style="color:var(--mut)">No data yet.</div>');
+
+ setTimeout(function(){
+  document.querySelectorAll("#s4 [data-h]").forEach(function(el){
+   el.style.height=el.dataset.h+"%";
+  });
+ },60);
+}
+
+function rd(){
+ var q=g("q").value.toLowerCase(),fs=g("fs").value,fd=g("fd").value;
+ var deps=deptList();
+ g("fd").innerHTML='<option value="">All departments</option>'+deps.map(function(d){return'<option'+(d===fd?" selected":"")+'>'+e(d)+'</option>'}).join("");
+ if(fd&&g("fd").value!==fd)g("fd").value="";
+ fd=g("fd").value;
+
+ var c=function(s){return V().filter(function(r){return r.st===s}).length};
+ var K=[
+   ["Total tickets",V().length,false],
+   ["Open",c("Open"),false],
+   ["In progress",c("In Progress"),false],
+   ["Extended",c("Extended"),false],
+   ["Overdue",c("Overdue"),false],
+   ["Resolved",c("Closed"),true]
+ ];
+ g("kp").innerHTML=K.map(function(k){return'<div class="k'+(k[2]?" active-stat":"")+'"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>'}).join("");
+
+ if(U&&U.admin){
+  rep();
+  var dm={};V().forEach(function(r){if(r.st!=="Closed")dm[r.dep]=(dm[r.dep]||0)+1});
+  var dk=Object.keys(dm).sort(function(a,b){return dm[b]-dm[a]}).slice(0,8),mx=Math.max(1,dk.length?dm[dk[0]]:1),nO=V().filter(function(r){return r.st!=="Closed"}).length;
+  g("hm").innerHTML='<h3 style="margin:0 0 4px;font-size:18px;color:var(--navy);font-weight:800">Open Findings by Department ('+nO+' active)</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">Distribution of unresolved audit findings across departments.</p>'+(dk.map(function(k){return'<div class="hb"><span>'+e(k)+'</span><div class="bt"><i data-w="'+(dm[k]/mx*100)+'"></i></div><b>'+dm[k]+'</b></div>'}).join("")||'<div style="color:var(--mut)">No open findings.</div>');
+  setTimeout(function(){document.querySelectorAll("#hm [data-w]").forEach(function(x){x.style.width=x.dataset.w+"%"})},60);
+ }
+
+ var todayStr=new Date().toISOString().slice(0,10);
+ var todayMs=new Date(todayStr+"T00:00:00").getTime();
+ var sevenDaysMs=todayMs+7*86400000;
+ var due7Cnt=V().filter(function(r){
+  if(r.st==="Closed"||!r.due)return false;
+  var ms=new Date(r.due+"T00:00:00").getTime();
+  return !isNaN(ms)&&ms>=todayMs&&ms<=sevenDaysMs;
+ }).length;
+ g("al7").style.display=due7Cnt?"flex":"none";
+ g("al7T").textContent="Just a reminder: "+due7Cnt+" finding"+(due7Cnt>1?"s are":" is")+" due within 7 days";
+
+ var o=c("Overdue");
+ g("al").style.display=o?"flex":"none";
+ g("alT").textContent="Action required: "+o+" overdue finding"+(o>1?"s":"");
+
+ var L=D.filter(function(r){
+  if(!vis(r))return false;
+  if(queueMode==="active"&&r.st==="Closed")return false;
+  if(queueMode==="resolved"&&r.st!=="Closed")return false;
+  if(fs&&r.st!==fs)return false;
+  if(fd&&!deptMatches(r.dep,fd))return false;
+  return(r.t+r.iss+r.dep+r.own+r.id).toLowerCase().indexOf(q)>-1;
+ });
+
+ g("tb").innerHTML=L.map(function(r){
+  var stg=(U&&U.admin&&r.rv&&r.rv!=="Issued To Department"&&r.rv!=="Approved")?' <span style="font-size:11px;background:var(--soft);color:var(--navy);border:1px solid var(--bd);padding:1px 7px;border-radius:4px;font-weight:700">'+e(r.rv)+'</span>':"";
+  return'<tr class="r" data-id="'+e(r.id)+'"><td><div class="t">'+e(r.t)+'</div><div class="id">'+e(r.id)+stg+(r.sync===false?' <span style="color:#b45309;display:inline-flex;align-items:center;gap:3px">'+SVG.warn+' not confirmed</span>':'')+'</div></td><td style="white-space:nowrap"><b>'+e(r.cy)+'</b></td><td><div class="cl">'+e(r.iss)+'</div></td><td>'+e(r.dep)+'</td><td>'+e(r.own)+'</td><td>'+pill(r.st)+'</td><td style="white-space:nowrap">'+rk(r.lk,r.im)+'</td><td style="white-space:nowrap">'+e(r.dl)+'</td><td><span style="display:inline-flex;align-items:center;gap:5px">'+SVG.link+' '+r.at.length+'</span></td></tr>';
+ }).join("")||'<tr><td colspan="9" style="text-align:center;color:var(--mut);padding:36px">No tickets match your current view or filters.</td></tr>';
+}
+
+function cur_(){return D.find(function(r){return r.id===cur})}
+function op(id){cur=id;inlineEditing=false;dr();show("ov");}
+function cl(){hide("ov");cur=null;inlineEditing=false}
+
+function chronoLogs(arr){
+ return(arr||[]).slice().sort(function(a,b){
+  var da=Date.parse(a.d),db=Date.parse(b.d);
+  if(!isNaN(da)&&!isNaN(db)&&da!==db)return da-db;
+  return 0;
+ });
+}
+
+function checkReissueDirty(){
+ var r=cur_();if(!r||!U||!U.admin)return;
+ fitInputs();
+ var dEl=g("ed_dep"),oEl=g("ed_own"),eEl=g("ed_oe");
+ var dirty=(dEl&&dEl.value!==r.dep)||(oEl&&oEl.value.trim()!==r.own)||(eEl&&eEl.value.trim()!==(r.oe||""));
+ var slot=g("wfSlot");
+ if(slot)slot.innerHTML=wfBottomButtons(r,dirty).join("");
+}
+
+function dr(){
+ var r=cur_();if(!r)return;
+ var ad=P==="ADMIN",locked=r.st==="Closed",canEditInline=ad&&!locked&&inlineEditing,o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
+ var uL=chronoLogs((r.lg||[]).filter(function(l){return!/^(Workflow|Extension|IAD)/i.test(String(l.m||""))})),all=chronoLogs(r.lg||[]);
+ var LH=function(a,em){return'<div class="tl">'+(a.length?a.map(function(l){return'<div><b>'+e(l.m)+'</b> <span style="color:var(--mut);font-size:13px">'+e(l.s)+'</span><div style="white-space:pre-wrap;margin:2px 0">'+e(l.n)+'</div><small style="color:var(--mut)">'+e(l.a)+' · '+e(l.d)+'</small></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
+
+ var hasExt=(r.ex||0)>0;
+ var secNum=1;
+ var html='';
+
+ var depField=canEditInline
+  ?'<select class="in in-fit" id="ed_dep" onchange="checkReissueDirty()">'+deptList(r.dep).map(function(d){return'<option value="'+e(d)+'"'+(d===r.dep?' selected':'')+'>'+e(d)+'</option>'}).join("")+'</select>'
+  :'<b>'+e(r.dep)+'</b>';
+
+ var ownField=canEditInline
+  ?'<input class="in in-fit" id="ed_own" value="'+e(r.own)+'" oninput="checkReissueDirty()" placeholder="Responsible owner name">'
+  :'<b>'+e(r.own)+'</b>';
+
+ var oeField=canEditInline
+  ?'<input class="in in-fit" id="ed_oe" type="email" value="'+e(r.oe||"")+'" oninput="checkReissueDirty()" placeholder="Leave blank to keep existing email">'
+  :'<b>'+e(r.oe||"-")+'</b>';
+
+ var stOpts=["Open","In Progress","Extended","Overdue","Closed"];
+ var stField=canEditInline
+  ?'<select class="in in-fit" id="ed_st" onchange="checkReissueDirty()">'+stOpts.map(function(st){return'<option value="'+st+'"'+(st===r.st?' selected':'')+'>'+e(displayStatus(st))+'</option>'}).join("")+'</select>'
+  :pill(r.st);
+
+ var stageInfo="";
+ if(ad){
+  var stList=["Finding Stage: "+(!r.rv||r.rv==="Draft"?"Auditor Draft":r.rv)];
+  if(r.ap)stList.push("Closure Stage: "+r.ap);
+  stageInfo='<div class="adm"><b>Workflow Status:</b> '+e(stList.join(" · "))+'</div>';
+ }
+
+ var extHtml="";
+ if(ad&&r.st==="Overdue"){
+  var extUsed=Number(r.ex)||0;
+  var remExt=Math.max(0,3-extUsed);
+  if(extUsed<3){
+   extHtml='<div class="ext-panel">'
+    +'<h4><span>Overdue Deadline Extension</span><span class="pill s-Overdue">Extensions Used: '+extUsed+' / 3 ('+remExt+' remaining)</span></h4>'
+    +'<div style="font-size:13px;color:#7f1d1d;margin-bottom:10px">Admin can extend an overdue finding up to 3 times. Extending updates the due date and sets status to Extended.</div>'
+    +'<div class="row" style="margin-top:0">'
+      +'<input class="in" type="date" id="extDueInput" style="max-width:190px;flex:none;background:#fff" min="'+new Date().toISOString().slice(0,10)+'">'
+      +'<input class="in" id="extReasonInput" style="background:#fff" placeholder="Reason for extension (required)...">'
+      +'<button class="btn d" style="flex:none" onclick="extendOverdue()">Grant Extension ('+(extUsed+1)+'/3)</button>'
+    +'</div>'
+   +'</div>';
+  }else{
+   extHtml='<div class="ext-panel">'
+    +'<h4><span>Overdue Deadline Extension</span><span class="pill s-Overdue">3 / 3 Extensions Used (Limit Reached)</span></h4>'
+    +'<div style="font-size:13px;color:#7f1d1d">Maximum limit of 3 extensions has been reached for this overdue finding.</div>'
+   +'</div>';
+  }
+ }
+
+ html+='<div class="sec-card">'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Finding Overview &amp; Status</span><span>Risk: <b>'+rk(r.lk,r.im)+'</b></span></div>'
+  +'<div class="g-meta">'
+    +'<div class="f"><small>Department</small>'+depField+'</div>'
+    +'<div class="f"><small>Responsible Party</small>'+ownField+'</div>'
+    +'<div class="f"><small>Owner Email</small>'+oeField+'</div>'
+    +'<div class="f"><small>Deadline</small><b>'+e(r.dl)+'</b></div>'
+    +'<div class="f"><small>Target Due Date</small><b>'+e(r.due||"-")+'</b></div>'
+    +'<div class="f"><small>Finding Status</small>'+stField+'</div>'
+    +(hasExt?'<div class="f"><small>Extensions Used</small><b>'+r.ex+' / 3</b></div>':'')
+  +'</div>'
+  +stageInfo
+  +extHtml
+ +'</div>';
+
+ html+='<div class="sec-card">'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Audit Issues &amp; Recommendations</span></div>'
+  +'<h4 style="margin-top:0">Details of Open Issues &amp; Risk</h4><div class="box" style="white-space:pre-wrap">'+e(r.iss)+'</div>'
+  +'<h4>Recommendations Made</h4><div class="box" style="white-space:pre-wrap">'+e(r.rec)+'</div>'
+  +'<h4>IAD Remarks</h4><div class="box" style="white-space:pre-wrap;font-style:italic">'+e(r.rm)+'</div>'
+ +'</div>';
+
+ if(ad){
+  html+='<div class="sec-card">'
+   +'<div class="sec-title"><span>'+(secNum++)+'. IAD Notes &amp; Comment</span></div>'
+   +'<div class="row" style="margin-top:0"><select class="in" id="inT" style="max-width:190px;flex:none"><option>Comment</option><option>Recommendation</option></select><input class="in" id="inX" placeholder="Enter note…"></div>'
+  +'</div>';
+ }else{
+  html+='<div class="sec-card">'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Updates</span></div>'
+   +LH(uL,"No monthly updates submitted yet.")
+   +(!locked?'<h4>New Monthly Update</h4>'
+     +'<div class="row" style="margin-top:0"><select class="in" id="lm">'+monthOpts()+'</select><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div>'
+     +'<div class="row"><textarea class="in" id="ln" rows="3" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
+   :'')
+  +'</div>';
+ }
+
+ html+='<div class="sec-card">'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Supporting Evidence (SharePoint Link)</span><span>'+(r.at||[]).length+' link(s)</span></div>'
+  +(!locked?'<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Paste SharePoint document/folder https:// link"><button class="btn" style="flex:none" onclick="addLink()">Add link</button></div>':'')
+  +(r.at.map(function(a,i){
+    var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
+    return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(ad&&!locked?'<button class="btn" onclick="da('+i+')">'+SVG.close+'</button>':"")+'</div></div>';
+  }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet.</div>')
+ +'</div>';
+
+ if(ad){
+  html+='<div class="sec-card">'
+   +'<div class="sec-title"><span>'+(secNum++)+'. All Audit Trail &amp; Updates</span><span style="font-size:12px;font-weight:700;color:var(--mut)">Admin Only</span></div>'
+   +LH(all,"No audit trail events recorded yet.")
+  +'</div>';
+ }
+
+ var leftBtns=[];
+ if(ad&&!locked){
+  leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
+  leftBtns.push('<button class="btn '+(inlineEditing?"p":"")+'" type="button" onclick="'+(inlineEditing?"saveAdminInline()":"toggleInlineEdit()")+'">'+(inlineEditing?"Save Changes":"Edit")+'</button>');
+ }else if(ad){
+  leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
+ }
+
+ var rightBtns=[];
+ if(!ad&&!locked){
+  rightBtns.push('<button class="btn p" type="button" onclick="lg()">Submit Update</button>');
+ }
+ var wfBtns=ad?wfBottomButtons(r,false):[];
+
+ var foot='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+leftBtns.join("")+'</div>'
+         +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end">'
+         +'<span id="wfSlot" style="display:inline-flex;gap:8px;flex-wrap:wrap">'+wfBtns.join("")+'</span>'
+         +rightBtns.join("")
+         +'</div>';
+
+ var stg=(ad&&r.rv&&r.rv!=="Issued To Department"&&r.rv!=="Approved")?'<span class="stage-badge">'+e(r.rv)+'</span>':(ad?'<span class="stage-badge">Issued To Department</span>':'');
+ g("dr").innerHTML='<div class="dh"><div><small style="opacity:.85;font-family:var(--mono)">'+e(r.id)+' · '+e(r.cy)+'</small><div style="font-weight:800;font-size:20px;margin:2px 0 8px">'+e(r.t)+'</div>'+pill(r.st)+stg+'</div><div style="display:flex;gap:8px;align-self:flex-start"><button class="btn h" type="button" onclick="dlpdf()">'+SVG.dl+' PDF</button><button class="btn h" type="button" onclick="cl()">'+SVG.close+'</button></div></div>'
+  +'<div class="db">'+html+'</div>'
+  +'<div class="dfoot" id="dfootBar">'+foot+'</div>';
+
+ var n=g("dr").querySelector(".db");if(n)n.scrollTop=y;
+}
+
+function upd(m){sv();rd();dr();toast(m);spUpdate(cur_())}
+function da(i){cur_().at.splice(i,1);upd("Link removed")}
+
+async function del(){
+ var r=cur_();
+ if(!r){toast("Record not found");return;}
+ if(!confirm("Delete audit finding "+r.id+"?\n\nThis will permanently delete the SharePoint item.")){return;}
+ var ok=await spDelete(r);
+ if(!ok)return;
+ D=D.filter(function(item){return item!==r;});
+ cur=null;
+ inlineEditing=false;
+ hide("ov");
+ rd();
+ toast("Audit finding deleted successfully");
+}
+
+function dlpdf(){
+ var r=cur_();if(!r)return;toast("Generating complete finding PDF report…");
+ var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"}),y=20;
+ doc.setFontSize(16);doc.setFont("helvetica","bold");doc.text("Audit Finding Report: "+r.id,14,y);y+=9;
+ doc.setFontSize(10);doc.setFont("helvetica","normal");
+ var meta=[
+  "Title: "+r.t,
+  "Cycle: "+r.cy+"   |   Department: "+r.dep,
+  "Owner: "+r.own+" ("+(r.oe||"-")+")",
+  "Status: "+displayStatus(r.st)+"   |   Workflow Stage: "+(r.rv||"Draft"),
+  "Risk: "+r.lk+" Likelihood / "+r.im+" Impact",
+  "Deadline: "+r.dl+"   |   Target Due Date: "+(r.due||"-")
+ ];
+ meta.forEach(function(line){doc.text(doc.splitTextToSize(line,180),14,y);y+=6;});
+ y+=4;
+ var sec=function(title,txt){
+  if(y>265){doc.addPage();y=20;}
+  doc.setFont("helvetica","bold");doc.text(title,14,y);y+=5;
+  doc.setFont("helvetica","normal");
+  var lines=doc.splitTextToSize(String(txt||"-"),180);
+  lines.forEach(function(ln){if(y>280){doc.addPage();y=20;}doc.text(ln,14,y);y+=5;});
+  y+=4;
+ };
+ sec("Details of Open Issues & Risk:",r.iss);
+ sec("Recommendations Made:",r.rec);
+ sec("IAD Remarks:",r.rm);
+
+ var uLogs=chronoLogs((r.lg||[]).filter(function(l){return!/^(Workflow|Extension|IAD)/i.test(String(l.m||""))}));
+ if(uLogs.length){
+  sec("Monthly Status Logs:",uLogs.map(function(l){return"["+l.d+"] "+l.m+" ("+l.s+") - "+l.a+": "+l.n}).join("\n"));
+ }
+ var adLogs=chronoLogs((r.lg||[]).filter(function(l){return/^(Workflow|Extension|IAD)/i.test(String(l.m||""))}));
+ if(adLogs.length){
+  sec("Workflow History:",adLogs.map(function(l){return"["+l.d+"] "+l.m+" - "+l.a+": "+l.n}).join("\n"));
+ }
+ if(r.at&&r.at.length){
+  sec("SharePoint Evidence Links:",r.at.map(function(a){return"• "+a.n+" ("+(a.url||"-")+")"}).join("\n"));
+ }
+ doc.save(r.id+"_CompleteAuditFindingReport.pdf");
+}
+
+var xlRows=[];
+function newId(){var i=100;while(D.some(function(x){return x.id==="AUD-HIST-"+String(i).padStart(3,"0")}))i++;return"AUD-HIST-"+String(i).padStart(3,"0")}
+
+function mkRec(o){
+ var status=normStatus(o.st||o.Status||o.status||o["Issue Status"]);
+ return{
+  id:String(o.id||o.AuditID||"").trim()||newId(),
+  cy:String(o.cy||o.Cycle||o.cycle||"-").trim(),
+  t:String(o.t||o.Title||o.title||"Untitled").trim().toUpperCase(),
+  iss:String(o.iss||o.OpenIssues||o.Issues||o.issues||"-").trim(),
+  rec:String(o.rec||o.Recommendations||o.recommendations||"-").trim(),
+  st:status,
+  own:String(o.own||o.Owner||o.owner||o.ResponsibleParty||"-").trim(),
+  dep:String(o.dep||o.Dept||o.Department||o.dept||"-").trim(),
+  dl:String(o.dl||o.Deadline||o.deadline||"-").trim(),
+  lk:String(o.lk||o.Likelihood||o.likelihood||"Medium").trim(),
+  im:String(o.im||o.Impact||o.impact||"Medium").trim(),
+  rm:String(o.rm||o.IADRemarks||o.iadRemarks||"-").trim(),
+  lg:[],at:[],hist:(status==="Closed"),rv:"Draft",ex:0,oe:String(o.oe||o.OwnerEmail||o["Owner Email"]||"").trim(),due:String(o.due||o.DueDate||"").slice(0,10)};
+}
+
+function dlXLTemplate(){
+ toast("Preparing template download…");
+ var XLSX2=window.XLSX,wb=XLSX2.utils.book_new();
+ var hdrs=["AuditID","Title","Cycle","Department","Owner","Deadline","DueDate","Status","Likelihood","Impact","OpenIssues","Recommendations","OwnerEmail","IADRemarks"];
+ var rows=[hdrs,["(auto)","REVIEW OF IT CONTROLS","Q4 2026","Information Technology Department (ITD)","Ahmad","Quarter 4 2026","2026-12-31","Open","High","High","Description of audit finding...","Remediation steps...","ahmad@phb.com.my","Remarks..."]];
+ XLSX2.utils.book_append_sheet(wb,XLSX2.utils.aoa_to_sheet(rows),"IMPORT_DATA");
+ saveFile("AuditRegister_ImportTemplate.xlsx",XLSX2.write(wb,{type:"array",bookType:"xlsx"}))}
+
+function normH(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+var HDR={id:["auditid","id"],t:["title","audittitle"],cy:["cycle","auditcycle"],dep:["department","dept"],own:["owner","responsibleparty"],dl:["deadline"],due:["duedate","due"],st:["status"],lk:["likelihood"],im:["impact"],iss:["openissues","issues"],rec:["recommendations"],rm:["iadremarks"],oe:["owneremail","email"]};
+function hkey(h){var n=normH(h);for(var k in HDR)if(HDR[k].indexOf(n)>=0)return k;return""}
+function parseSheet(ws){var A=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",blankrows:false}),hi=-1,best=0;
+ for(var i=0;i<Math.min(A.length,25);i++){var sc=0,hasT=false;A[i].forEach(function(c){if(hkey(c)){sc++;if(hkey(c)==="t")hasT=true}});if(hasT&&sc>best){best=sc;hi=i}}
+ if(hi<0)return{rows:[],headers:[]};
+ var ks=A[hi].map(hkey),rows=[];
+ for(var j=hi+1;j<A.length;j++){var o={};A[j].forEach(function(c,ci){var k=ks[ci],v=String(c).trim();if(k&&v)o[k]=v});if(o.t)rows.push(o)}
+ return{rows:rows,headers:A[hi].map(String)}
+}
+
+function readXL(inp){
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(ev){
+  try{
+   var wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});
+   xlRows=parseSheet(wb.Sheets[wb.SheetNames[0]]).rows;
+   g("xlPreview").style.display="block";
+   g("xlCount").textContent=xlRows.length+" row(s) detected";
+   var cols=["t","cy","dep","own","st","due"];
+   g("xlHead").innerHTML="<th>Title</th><th>Cycle</th><th>Dept</th><th>Owner</th><th>Status</th><th>Due Date</th>";
+   g("xlBody").innerHTML=xlRows.slice(0,15).map(function(row){
+    return"<tr>"+cols.map(function(c){return"<td>"+e(row[c]||"-")+"</td>"}).join("")+"</tr>";
+   }).join("");
+  }catch(err){toast("Error reading file: "+err.message)}
+ };
+ r.readAsArrayBuffer(f);
+}
+function xlDropEvt(ev){ev.preventDefault();var f=ev.dataTransfer.files[0];if(!f)return;var inp=g("xlFile");var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;readXL(inp);}
+
+async function importXL(){
+ if(!xlRows.length){toast("No file loaded");return;}
+ var successCount=0,failedCount=0,doNotify=g("impNotify")&&g("impNotify").checked,who=(U&&U.name)||"IAD Admin";
+ for(var i=0;i<xlRows.length;i++){
+  var rec=mkRec(xlRows[i]);
+  rec.mk=(U&&U.email)||"";
+  rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
+  var created=await spCreate(rec);
+  if(created&&rec.spId){
+   D.unshift(rec);successCount++;
+   if(doNotify&&rec.oe&&rec.oe.indexOf("@")>0&&!rec.hist){
+    notifyMany(rec.oe,"[Audit "+rec.id+"] New Finding Assigned","<p>Finding <b>"+e(rec.t)+"</b> has been assigned to "+e(rec.dep)+".</p>").catch(function(){});
+   }
+  }else{
+   failedCount++;
+   console.error("Import failed or missing spId at row "+(i+1),rec);
+  }
+ }
+ try{await spLoad();}catch(err){console.error("Reload after import failed:",err);}
+ rd();hide("impM");
+ if(failedCount>0){
+  toast(successCount+" record(s) imported. "+failedCount+" record(s) failed or returned no SharePoint ID.");
+ }else{
+  toast("Successfully imported "+successCount+" record(s). Edit and delete are now available.");
+ }
+}
+
+async function importManual(){var t=g("hf1").value.trim();if(!t){toast("Title is required");return}
+ var who=(U&&U.name)||"IAD Admin";
+ var rec=mkRec({t:t,cy:g("hf2").value,dep:g("hf3").value,own:g("hf4").value,dl:g("hf5").value,st:g("hf6").value,lk:g("hf7").value,im:g("hf8").value,iss:g("hf9").value,rec:g("hf10").value,rm:g("hf11").value});
+ rec.mk=(U&&U.email)||"";
+ rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
+ if(!(await spCreate(rec)))return;D.unshift(rec);rd();hide('impM');toast("Manual record saved — ready to Submit for IAD Check");
+}
+
+g("tb").addEventListener("click",function(ev){var t=ev.target.closest("tr[data-id]");if(t)op(t.getAttribute("data-id"))});
+rd();boot();
+</script>
+</body>
+</html>
