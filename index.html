@@ -496,7 +496,6 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   font-weight: 700;
 }
 
-
 /* ===== ANALYTICS BAR CHARTS ===== */
 .ana-grid {
   display: grid;
@@ -589,21 +588,6 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   box-shadow: 0 24px 60px rgba(14, 30, 49, 0.35);
 }
 .drop { border: 2px dashed var(--bd); border-radius: 12px; padding: 18px; text-align: center; background: var(--soft); }
-
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-.st { padding: 20px; }
-.st h3 { margin: 12px 0 6px; font-size: 19px; color: var(--navy); }
-.sn {
-  display: inline-block;
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 12px;
-  color: var(--navy);
-  background: var(--soft);
-  border: 1px solid var(--bd);
-  border-radius: 999px;
-  padding: 3px 12px;
-}
 
 .phbf { text-align: center; padding: 24px 12px 30px; color: var(--navy); }
 .phbf b { display: block; letter-spacing: 0.5em; font-weight: 800; font-size: 14px; }
@@ -998,6 +982,7 @@ var CFG={USERS_LIST_URL:"",
  IA_PIC_EMAIL:"haliza@phb.com.my",
  IA_BOSS_EMAIL:"haliza@phb.com.my",
  FLOW_AUTH:"url",
+ F_SUBMIT_IAD_CHECK:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/22/workflows/9f24bf36c14b41b4a8d9257b1d3f4f4a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6LFm6KOpN3gnJAri7Gton9QmppDPyeiPZzl-LclmqrA",
  F_ISSUE_DEPARTMENT:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/628bf8070e9a41d8a83a5ca1e12af280/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=3b6DPv8WfN9LFY9DQqv6rTtX5uLPcqovRV_1AdS9ihE"
 };
 var FM={id:"AuditID",t:"Title",cy:"AuditCycle",dep:"Department",own:"ResponsibleParty",dl:"Deadline",due:"DueDate",st:"Status",lk:"Likelihood",im:"Impact",iss:"OpenIssues",rec:"Recommendations",rm:"IADRemarks",hist:"IsHistorical",lg:"MonthlyLog",oe:"OwnerEmail",ap:"ApprovalStage",rv:"ReviewStage",mk:"MakerEmail",ex:"ExtensionCount",at:"EvidenceLinks"};
@@ -1024,11 +1009,8 @@ var DEPTS = [
   "Internal Audit Department",
   "Corporate Security Department",
   "PHB Asset Management Berhad",
-  "PHB Property Ventures Berhad",			
-  "PHB Facility Management Berhad",
-  "Corporate Security Department"
-
-  
+  "PHB Property Ventures Berhad",
+  "PHB Facility Management Berhad"
 ];
 
 var SVG={
@@ -1166,219 +1148,131 @@ function wfBottomButtons(r,dirtyDeptOwner){
 }
 
 async function wf(a){
-  var r = cur_();
+ var r=cur_();
+ if(!r){toast("Record not found.");return;}
+ if(!r.spId){toast("Cannot continue because the SharePoint item ID is missing.");return;}
 
-  if(!r){
-    toast("Record not found.");
-    return;
+ var who=(U&&U.name)||"";
+ var firstEmail=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0})[0]||"";
+
+ var oldValues={
+  rv:r.rv,
+  ap:r.ap,
+  st:r.st,
+  hist:r.hist,
+  lg:(r.lg||[]).slice()
+ };
+
+ var T={
+  submit_review:{
+   flow:"SUBMIT_IAD_CHECK",
+   field:"rv",
+   value:"IAD Check",
+   recipientEmail:CFG.IA_PIC_EMAIL,
+   note:"Auditor submitted finding for IAD Check by "+who+"."
+  },
+  iad_approve_issue:{
+   flow:"ISSUE_DEPARTMENT",
+   field:"rv",
+   value:"Issued To Department",
+   recipientEmail:firstEmail,
+   note:"IAD Check completed and approved. Finding issued to "+r.dep+" by "+who+"."
+  },
+  reissue:{
+   flow:"ISSUE_DEPARTMENT",
+   field:"rv",
+   value:"Issued To Department",
+   recipientEmail:firstEmail,
+   note:"Finding re-issued to "+r.dep+" ("+r.own+") by "+who+"."
+  },
+  cl_ia:{
+   flow:"UPDATE_AUDIT",
+   field:"ap",
+   value:"Boss Approval",
+   recipientEmail:CFG.IA_BOSS_EMAIL,
+   note:"Closure submitted for Head IAD approval by "+who+"."
+  },
+  cl_boss:{
+   flow:"UPDATE_AUDIT",
+   field:"ap",
+   value:"",
+   recipientEmail:firstEmail,
+   note:"Closure approved by "+who+". Finding resolved and closed."
+  }
+ }[a];
+ if(!T)return;
+
+ if(U&&U.admin){
+  var dEl=g("ed_dep"),oEl=g("ed_own"),eEl=g("ed_oe"),sEl=g("ed_st");
+  if(dEl&&dEl.value.trim())r.dep=dEl.value.trim();
+  if(oEl&&oEl.value.trim())r.own=oEl.value.trim();
+  if(eEl&&eEl.value.trim()){
+   r.oe=eEl.value.trim();
+   if(a==="iad_approve_issue"||a==="reissue"||a==="cl_boss")T.recipientEmail=eEl.value.trim();
+  }
+  if(sEl&&sEl.value){
+   r.st=sEl.value;
+   r.hist=(r.st==="Closed");
+  }
+ }
+
+ r[T.field]=T.value;
+ if(a==="submit_review"&&r.st!=="Closed"){r.st="Open";r.hist=false;}
+ if(a==="cl_boss"){r.st="Closed";r.hist=true;}
+
+ r.lg=r.lg||[];
+ r.lg.push({m:"Workflow",s:T.value||a,n:T.note,a:who,d:stamp()});
+ inlineEditing=false;
+
+ try{
+  if(T.flow==="SUBMIT_IAD_CHECK"){
+   await callFlow("SUBMIT_IAD_CHECK",Object.assign({},payload(r,"submit_review"),{
+    recipientEmail:String(T.recipientEmail||""),
+    notificationSubject:"[Audit "+r.id+"] "+T.note,
+    notificationMessage:T.note,
+    submittedBy:who
+   }));
+  }else if(T.flow==="ISSUE_DEPARTMENT"){
+   await callFlow("ISSUE_DEPARTMENT",{
+    spId:String(r.spId),
+    auditId:String(r.id||""),
+    title:String(r.t||""),
+    department:String(r.dep||""),
+    owner:String(r.own||""),
+    recipientEmail:String(T.recipientEmail||""),
+    dueDate:String(r.due||""),
+    deadline:String(r.dl||""),
+    reviewStage:String(r.rv||""),
+    status:String(r.st||""),
+    monthlyLog:JSON.stringify(r.lg||[]),
+    submittedBy:String(who||"")
+   });
+  }else{
+   await callFlow("UPDATE_AUDIT",Object.assign({},payload(r,"workflow"),{
+    recipientEmail:String(T.recipientEmail||""),
+    notificationSubject:"[Audit "+r.id+"] "+T.note,
+    notificationMessage:T.note,
+    submittedBy:who
+   }));
   }
 
-  if(!r.spId){
-    toast("Cannot continue because the SharePoint item ID is missing.");
-    return;
-  }
-
-  var who = (U && U.name) || "";
-  var firstEmail = String(r.oe || "")
-    .split(/[;, ]+/)
-    .filter(function(x){
-      return x.indexOf("@") > 0;
-    })[0] || "";
-
-  /*
-   * Keep the original values.
-   * If Power Automate fails, the portal can restore them.
-   */
-  var oldValues = {
-    rv: r.rv,
-    ap: r.ap,
-    st: r.st,
-    hist: r.hist,
-    lg: (r.lg || []).slice()
-  };
-
-  var T = {
-    submit_review: {
-      field: "rv",
-      value: "IAD Check",
-      recipientEmail: CFG.IA_PIC_EMAIL,
-      note: "Auditor submitted finding for IAD Check by " + who + "."
-    },
-
-    iad_approve_issue: {
-      field: "rv",
-      value: "Issued To Department",
-      recipientEmail: firstEmail,
-      note: "IAD Check completed and approved. Finding issued to " +
-            r.dep + " by " + who + "."
-    },
-
-    reissue: {
-      field: "rv",
-      value: "Issued To Department",
-      recipientEmail: firstEmail,
-      note: "Finding re-issued to " + r.dep +
-            " (" + r.own + ") by " + who + "."
-    },
-
-    cl_ia: {
-      field: "ap",
-      value: "Boss Approval",
-      recipientEmail: CFG.IA_BOSS_EMAIL,
-      note: "Closure submitted for Head IAD approval by " + who + "."
-    },
-
-    cl_boss: {
-      field: "ap",
-      value: "",
-      recipientEmail: firstEmail,
-      note: "Closure approved by " + who +
-            ". Finding resolved and closed."
-    }
-  }[a];
-
-  if(!T){
-    return;
-  }
-
-  /*
-   * Gather any visible admin edits before submitting.
-   */
-  if(U && U.admin){
-    var dEl = g("ed_dep");
-    var oEl = g("ed_own");
-    var eEl = g("ed_oe");
-    var sEl = g("ed_st");
-
-    if(dEl && dEl.value.trim()){
-      r.dep = dEl.value.trim();
-    }
-
-    if(oEl && oEl.value.trim()){
-      r.own = oEl.value.trim();
-    }
-
-    if(eEl && eEl.value.trim()){
-      r.oe = eEl.value.trim();
-      T.recipientEmail = eEl.value.trim();
-    }
-
-    if(sEl && sEl.value){
-      r.st = sEl.value;
-      r.hist = r.st === "Closed";
-    }
-  }
-
-  /*
-   * Prepare the intended new state locally.
-   */
-  r[T.field] = T.value;
-
-  if(a === "submit_review" && r.st !== "Closed"){
-    r.st = "Open";
-    r.hist = false;
-  }
-
-  if(a === "cl_boss"){
-    r.st = "Closed";
-    r.hist = true;
-  }
-
-  r.lg = r.lg || [];
-
-  r.lg.push({
-    m: "Workflow",
-    s: T.value || a,
-    n: T.note,
-    a: who,
-    d: stamp()
-  });
-
-  inlineEditing = false;
-
-  try{
-    /*
-     * ISSUE_DEPARTMENT performs:
-     * 1. Update SharePoint
-     * 2. Send email/Teams notification
-     * 3. Return Response 200
-     */
-    if(a === "iad_approve_issue" || a === "reissue"){
-      await callFlow("ISSUE_DEPARTMENT", {
-        spId: String(r.spId),
-        auditId: String(r.id || ""),
-        title: String(r.t || ""),
-        department: String(r.dep || ""),
-        owner: String(r.own || ""),
-        recipientEmail: String(T.recipientEmail || ""),
-        dueDate: String(r.due || ""),
-        deadline: String(r.dl || ""),
-        reviewStage: String(r.rv || ""),
-        status: String(r.st || ""),
-        monthlyLog: JSON.stringify(r.lg || []),
-        submittedBy: String(who || "")
-      });
-    }else{
-      /*
-       * Other workflow transitions currently use UPDATE_AUDIT.
-       * Add email notification inside UPDATE_AUDIT.
-       */
-      await callFlow(
-        "UPDATE_AUDIT",
-        Object.assign(
-          {},
-          payload(r, "workflow"),
-          {
-            recipientEmail: String(T.recipientEmail || ""),
-            notificationSubject:
-              "[Audit " + r.id + "] " + T.note,
-            notificationMessage: T.note,
-            submittedBy: who
-          }
-        )
-      );
-    }
-
-    /*
-     * Only redraw after Power Automate confirms success.
-     */
-    rd();
-    dr();
-
-    if(a === "iad_approve_issue" || a === "reissue"){
-      toast("Finding issued to department and notification sent.");
-    }else if(a === "submit_review"){
-      toast("Finding submitted for IAD Check.");
-    }else if(a === "cl_ia"){
-      toast("Closure submitted to Head IAD.");
-    }else if(a === "cl_boss"){
-      toast("Finding moved to Resolved.");
-    }
-
-  }catch(error){
-    /*
-     * Restore the original browser values.
-     */
-    r.rv = oldValues.rv;
-    r.ap = oldValues.ap;
-    r.st = oldValues.st;
-    r.hist = oldValues.hist;
-    r.lg = oldValues.lg;
-
-    inlineEditing = false;
-
-    rd();
-    dr();
-
-    console.error("Workflow failed:", error);
-
-    toast(
-      "Workflow failed. No status change was applied: " +
-      (error.message || error)
-    );
-  }
+  rd();dr();
+  if(a==="submit_review")toast("Finding submitted for IAD Check.");
+  else if(a==="iad_approve_issue"||a==="reissue")toast("Finding issued to department and notification sent.");
+  else if(a==="cl_ia")toast("Closure submitted to Head IAD.");
+  else if(a==="cl_boss")toast("Finding moved to Resolved.");
+ }catch(error){
+  r.rv=oldValues.rv;
+  r.ap=oldValues.ap;
+  r.st=oldValues.st;
+  r.hist=oldValues.hist;
+  r.lg=oldValues.lg;
+  inlineEditing=false;
+  rd();dr();
+  console.error("Workflow failed:",error);
+  toast("Workflow failed. No status change was applied: "+(error.message||error));
+ }
 }
-
 
 async function extendOverdue(){
  var r=cur_();if(!r||!U||!U.admin)return;
@@ -1408,20 +1302,9 @@ async function extendOverdue(){
  var ok=await spUpdate(r);
  rd();dr();
  if(!ok)return;
-
-//  var targetEmail=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0})[0]||"";
-//  if(targetEmail){
-//   notifyMany(
-//    targetEmail,
-//    "[Audit "+r.id+"] Overdue Deadline Extended ("+r.ex+"/3)",
-//    "<p>Your overdue audit finding <b>"+e(r.t)+"</b> ("+e(r.id)+") has been granted extension <b>"+r.ex+" of 3</b> by "+e(U.name)+".</p><p>New Target Due Date: <b>"+e(newDue)+"</b><br>Reason: "+e(reason)+"</p>"
-//   ).catch(function(){});
-//  }
-//  toast("Extension "+r.ex+" of 3 granted. Status updated to Extended.");
-// }
-
-// Email notification is handled by Power Automate.
+ toast("Extension "+r.ex+" of 3 granted. Status updated to Extended.");
 }
+
 async function saveAdminInline(){
  var r=cur_();if(!r||!U||!U.admin)return;
  var oldDep=r.dep,oldOwn=r.own,oldOe=r.oe,oldSt=r.st;
@@ -1460,23 +1343,19 @@ async function saveAdminInline(){
   return;
  }
 
-if(newDep && g("fd")){
-  g("fd").value = newDep;
-}
+ if(newDep&&g("fd"))g("fd").value=newDep;
 
-var ok = await spUpdate(r);
-
-if(!ok){
+ var ok=await spUpdate(r);
+ if(!ok){
   toast("Changes were not saved. Check UPDATE_AUDIT flow.");
-  inlineEditing = true;
+  inlineEditing=true;
   dr();
   return;
-}
+ }
 
-inlineEditing = false;
-rd();
-dr();
-toast(changes.length ? "Changes saved" : "IAD note saved");
+ inlineEditing=false;
+ rd();dr();
+ toast(changes.length?"Changes saved":"IAD note saved");
 }
 
 async function lg(){
@@ -1567,124 +1446,63 @@ async function spLoad(){
 }
 
 async function spCreate(r){
-  try{
-    var o = await callFlow(
-      "CREATE_AUDIT",
-      payload(r, "create")
-    );
-
-    var id =
-      o?.spId ??
-      o?.ID ??
-      o?.Id ??
-      o?.id ??
-      o?.body?.spId ??
-      o?.body?.ID ??
-      o?.body?.Id ??
-      o?.body?.id ??
-      o?.data?.spId ??
-      o?.data?.ID;
-
-    if(id !== undefined && id !== null && String(id).trim() !== ""){
-      r.spId = String(id).trim();
-      r.sync = true;
-      return true;
-    }
-
-    r.sync = false;
-
-    console.error(
-      "CREATE_AUDIT succeeded but no SharePoint ID was returned:",
-      o
-    );
-
-    toast(
-      "Item created, but SharePoint ID was not returned. " +
-      "Edit and delete will be unavailable until refresh."
-    );
-
-    return false;
-
-  }catch(x){
-    r.sync = false;
-
-    console.error("CREATE_AUDIT error:", x);
-
-    toast(
-      "Save to SharePoint failed: " +
-      (x.message || x)
-    );
-
-    return false;
+ try{
+  var o=await callFlow("CREATE_AUDIT",payload(r,"create"));
+  var id=(o&&(o.spId??o.ID??o.Id??o.id??o.body?.spId??o.body?.ID??o.body?.Id??o.body?.id??o.data?.spId??o.data?.ID));
+  if(id!==undefined&&id!==null&&String(id).trim()!==""){
+   r.spId=String(id).trim();
+   r.sync=true;
+   return true;
   }
+  r.sync=false;
+  console.error("CREATE_AUDIT succeeded but no SharePoint ID was returned:",o);
+  toast("Item created, but SharePoint ID was not returned. Edit and delete will be unavailable until refresh.");
+  return false;
+ }catch(x){
+  r.sync=false;
+  console.error("CREATE_AUDIT error:",x);
+  toast("Save to SharePoint failed: "+(x.message||x));
+  return false;
+ }
 }
 
 async function spUpdate(r){
-  if(!r){
-    toast("Record was not found.");
-    return false;
-  }
-
-  if(!r.spId){
-    console.error("Update blocked because spId is missing:", r);
-
-    toast(
-      "Cannot update: SharePoint item ID is missing. " +
-      "Refresh after fixing LOAD_AUDITS."
-    );
-
-    return false;
-  }
-
-  try{
-    console.log("Updating SharePoint item ID:", r.spId);
-
-    await callFlow(
-      "UPDATE_AUDIT",
-      payload(r, "update")
-    );
-
-    return true;
-
-  }catch(x){
-    console.error("UPDATE_AUDIT failed:", x);
-    toast("Update failed: " + (x.message || x));
-    return false;
-  }
+ if(!r){toast("Record was not found.");return false;}
+ if(!r.spId){
+  console.error("Update blocked because spId is missing:",r);
+  toast("Cannot update: SharePoint item ID is missing. Refresh after fixing LOAD_AUDITS.");
+  return false;
+ }
+ try{
+  await callFlow("UPDATE_AUDIT",payload(r,"update"));
+  return true;
+ }catch(x){
+  console.error("UPDATE_AUDIT failed:",x);
+  toast("Update failed: "+(x.message||x));
+  return false;
+ }
 }
 
 async function spDelete(r){
-  if(!r){
-    toast("Record was not found.");
-    return false;
-  }
-
-  if(!r.spId){
-    console.error("Missing SharePoint ID:", r);
-    toast("Cannot delete because the SharePoint item ID is missing.");
-    return false;
-  }
-
-  try{
-    const result = await callFlow("DELETE_AUDIT", {
-      spId: String(r.spId),
-      auditId: String(r.id || ""),
-      title: String(r.t || "")
-    });
-
-    console.log("Delete result:", result);
-    return true;
-
-  }catch(error){
-    console.error("DELETE_AUDIT error:", error);
-
-    toast(
-      "Delete in SharePoint failed: " +
-      (error.message || error)
-    );
-
-    return false;
-  }
+ if(!r){toast("Record was not found.");return false;}
+ if(!r.spId){
+  console.error("Missing SharePoint ID:",r);
+  toast("Cannot delete because the SharePoint item ID is missing.");
+  return false;
+ }
+ try{
+  const result=await callFlow("DELETE_AUDIT",{
+   spId:String(r.spId),
+   auditId:String(r.id||""),
+   title:String(r.t||"")
+  });
+  console.log("Delete result:",result);
+  return true;
+ }catch(error){
+  console.error("DELETE_AUDIT error:",error);
+  toast("Delete in SharePoint failed: "+(error.message||error));
+  return false;
+ }
 }
 
 async function reload(){try{await spLoad();rd();toast("Data refreshed from SharePoint")}catch(x){toast("Refresh failed: "+x.message)}}
@@ -1716,7 +1534,7 @@ async function add(){
  }else{
   var n0=snap(r),df=[];Object.keys(n0).forEach(function(k){if(String(n0[k]||"")!==String(o0[k]||""))df.push(k+": "+String(o0[k]||"-").slice(0,60)+" → "+String(n0[k]||"-").slice(0,60))});
   if(df.length)r.lg.push({m:"IAD Edit",s:"Details",n:df.join("\n"),a:U.name,d:stamp()});
-  await spUpdate(r);
+  if(!(await spUpdate(r)))return;
  }
  if(r.st==="Closed")setQueueMode("resolved");
  else if(queueMode==="resolved")setQueueMode("active");
@@ -1795,7 +1613,6 @@ function rep(){
   }
  });
 
- // Bar Chart 1: Findings by Status
  var stMeta=[
   {k:"Open",lbl:"Open",col:"#d97706"},
   {k:"In Progress",lbl:"In Progress",col:"#0284c7"},
@@ -1818,7 +1635,6 @@ function rep(){
    +'</div></div>';
  }
 
- // Bar Chart 2: Overdue Aging Analysis
  var agMeta=[
   {lbl:"1 - 7 Days",val:ag[0],col:"#f59e0b"},
   {lbl:"8 - 30 Days",val:ag[1],col:"#ea580c"},
@@ -1838,7 +1654,6 @@ function rep(){
    +'</div></div>';
  }
 
- // Bar Chart 3: All Departments Total & Status Stacked Bar Chart
  var ks=Object.keys(dm).sort(function(a,b){return dm[b].t-dm[a].t});
  var maxDept=Math.max(1,ks.length?dm[ks[0]].t:1);
  var segColors={Open:"#d97706","In Progress":"#0284c7",Extended:"#7c3aed",Overdue:"#b91c1c",Closed:"#51920A"};
@@ -2055,20 +1870,15 @@ function dr(){
 
  var leftBtns=[];
  if(ad&&!locked){
-  leftBtns.push('<button class="btn" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
-  leftBtns.push(
-  '<button class="btn '+(inlineEditing ? "p" : "")+'" ' +
-  'onclick="'+(inlineEditing ? "saveAdminInline()" : "toggleInlineEdit()")+'">' +
-  (inlineEditing ? "Save Changes" : "Edit") +
-  '</button>'
-);
+  leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
+  leftBtns.push('<button class="btn '+(inlineEditing?"p":"")+'" type="button" onclick="'+(inlineEditing?"saveAdminInline()":"toggleInlineEdit()")+'">'+(inlineEditing?"Save Changes":"Edit")+'</button>');
  }else if(ad){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
  }
 
  var rightBtns=[];
  if(!ad&&!locked){
-  rightBtns.push('<button class="btn p" onclick="lg()">Submit Update</button>');
+  rightBtns.push('<button class="btn p" type="button" onclick="lg()">Submit Update</button>');
  }
  var wfBtns=ad?wfBottomButtons(r,false):[];
 
@@ -2079,7 +1889,7 @@ function dr(){
          +'</div>';
 
  var stg=(ad&&r.rv&&r.rv!=="Issued To Department"&&r.rv!=="Approved")?'<span class="stage-badge">'+e(r.rv)+'</span>':(ad?'<span class="stage-badge">Issued To Department</span>':'');
- g("dr").innerHTML='<div class="dh"><div><small style="opacity:.85;font-family:var(--mono)">'+e(r.id)+' · '+e(r.cy)+'</small><div style="font-weight:800;font-size:20px;margin:2px 0 8px">'+e(r.t)+'</div>'+pill(r.st)+stg+'</div><div style="display:flex;gap:8px;align-self:flex-start"><button class="btn h" onclick="dlpdf()">'+SVG.dl+' PDF</button><button class="btn h" onclick="cl()">'+SVG.close+'</button></div></div>'
+ g("dr").innerHTML='<div class="dh"><div><small style="opacity:.85;font-family:var(--mono)">'+e(r.id)+' · '+e(r.cy)+'</small><div style="font-weight:800;font-size:20px;margin:2px 0 8px">'+e(r.t)+'</div>'+pill(r.st)+stg+'</div><div style="display:flex;gap:8px;align-self:flex-start"><button class="btn h" type="button" onclick="dlpdf()">'+SVG.dl+' PDF</button><button class="btn h" type="button" onclick="cl()">'+SVG.close+'</button></div></div>'
   +'<div class="db">'+html+'</div>'
   +'<div class="dfoot" id="dfootBar">'+foot+'</div>';
 
@@ -2088,36 +1898,19 @@ function dr(){
 
 function upd(m){sv();rd();dr();toast(m);spUpdate(cur_())}
 function da(i){cur_().at.splice(i,1);upd("Link removed")}
+
 async function del(){
-  var r = cur();
-
-  if(!r){
-    toast("Record not found");
-    return;
-  }
-
-  if(!confirm(
-    "Delete audit finding " + r.id + "?\n\n" +
-    "This will permanently delete the SharePoint item."
-  )){
-    return;
-  }
-
-  var ok = await spDelete(r);
-
-  if(!ok){
-    return;
-  }
-
-  D = D.filter(function(item){
-    return item !== r;
-  });
-
-  selected = null;
-  hide("detailM");
-  rd();
-
-  toast("Audit finding deleted successfully");
+ var r=cur_();
+ if(!r){toast("Record not found");return;}
+ if(!confirm("Delete audit finding "+r.id+"?\n\nThis will permanently delete the SharePoint item.")){return;}
+ var ok=await spDelete(r);
+ if(!ok)return;
+ D=D.filter(function(item){return item!==r;});
+ cur=null;
+ inlineEditing=false;
+ hide("ov");
+ rd();
+ toast("Audit finding deleted successfully");
 }
 
 function dlpdf(){
@@ -2222,88 +2015,30 @@ function readXL(inp){
 function xlDropEvt(ev){ev.preventDefault();var f=ev.dataTransfer.files[0];if(!f)return;var inp=g("xlFile");var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;readXL(inp);}
 
 async function importXL(){
-  if(!xlRows.length){
-    toast("No file loaded");
-    return;
-  }
-
-  var successCount = 0;
-  var failedCount = 0;
-  var doNotify = g("impNotify") &&
-                 g("impNotify").checked;
-  var who = (U && U.name) || "IAD Admin";
-
-  for(var i = 0; i < xlRows.length; i++){
-
-    var rec = mkRec(xlRows[i]);
-
-    rec.mk = (U && U.email) || "";
-
-    rec.lg.push({
-      m: "Import",
-      s: "Draft",
-      n: "Imported into Audit Register. Ready to Submit for IAD Check.",
-      a: who,
-      d: stamp()
-    });
-
-    var created = await spCreate(rec);
-
-    if(created && rec.spId){
-
-      D.unshift(rec);
-      successCount++;
-
-      if(
-        doNotify &&
-        rec.oe &&
-        rec.oe.indexOf("@") > 0 &&
-        !rec.hist
-      ){
-        notifyMany(
-          rec.oe,
-          "[Audit " + rec.id + "] New Finding Assigned",
-          "<p>Finding <b>" + e(rec.t) +
-          "</b> has been assigned to " +
-          e(rec.dep) + ".</p>"
-        ).catch(function(){});
-      }
-
-    }else{
-      failedCount++;
-
-      console.error(
-        "Import failed or missing spId at row " + (i + 1),
-        rec
-      );
-    }
-  }
-
-  /*
-   * Reload everything from SharePoint.
-   * This ensures every imported record receives its real numeric ID.
-   */
-  try{
-    await spLoad();
-  }catch(err){
-    console.error("Reload after import failed:", err);
-  }
-
-  rd();
-  hide("impM");
-
-  if(failedCount > 0){
-    toast(
-      successCount + " record(s) imported. " +
-      failedCount + " record(s) failed or returned no SharePoint ID."
-    );
+ if(!xlRows.length){toast("No file loaded");return;}
+ var successCount=0,failedCount=0,doNotify=g("impNotify")&&g("impNotify").checked,who=(U&&U.name)||"IAD Admin";
+ for(var i=0;i<xlRows.length;i++){
+  var rec=mkRec(xlRows[i]);
+  rec.mk=(U&&U.email)||"";
+  rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
+  var created=await spCreate(rec);
+  if(created&&rec.spId){
+   D.unshift(rec);successCount++;
+   if(doNotify&&rec.oe&&rec.oe.indexOf("@")>0&&!rec.hist){
+    notifyMany(rec.oe,"[Audit "+rec.id+"] New Finding Assigned","<p>Finding <b>"+e(rec.t)+"</b> has been assigned to "+e(rec.dep)+".</p>").catch(function(){});
+   }
   }else{
-    toast(
-      "Successfully imported " +
-      successCount +
-      " record(s). Edit and delete are now available."
-    );
+   failedCount++;
+   console.error("Import failed or missing spId at row "+(i+1),rec);
   }
+ }
+ try{await spLoad();}catch(err){console.error("Reload after import failed:",err);}
+ rd();hide("impM");
+ if(failedCount>0){
+  toast(successCount+" record(s) imported. "+failedCount+" record(s) failed or returned no SharePoint ID.");
+ }else{
+  toast("Successfully imported "+successCount+" record(s). Edit and delete are now available.");
+ }
 }
 
 async function importManual(){var t=g("hf1").value.trim();if(!t){toast("Title is required");return}
