@@ -1325,21 +1325,23 @@ async function wf(a){
     notificationMessage:T.note,
     submittedBy:who
    }));
-  }
-
-  else if(T.flow==="SUBMIT_CLOSURE"){
+  }else if(T.flow==="SUBMIT_CLOSURE"){
    var closurePayload=Object.assign({},payload(r,"submit_closure"),{
-      recipientEmail:String(hodEmail||""),
-      toEmail:String(hodEmail||""),
-      hodEmail:String(hodEmail||""),
-      notificationSubject:"[Audit "+r.id+"] Closure Approval Required: "+r.t,
-      notificationMessage:T.note,
-      submittedBy:who
+    recipientEmail:String(hodEmail||""),
+    toEmail:String(hodEmail||""),
+    hodEmail:String(hodEmail||""),
+    notificationSubject:"[Audit "+r.id+"] Closure Approval Required: "+r.t,
+    notificationMessage:T.note,
+    submittedBy:who
    });
-
    await callFlow("SUBMIT_CLOSURE",closurePayload);
-
-  
+   if(hodEmail&&hodEmail.indexOf("@")>0){
+    notifyMany(hodEmail,"[Audit "+r.id+"] Closure Approval Required: "+r.t,
+     "<p>Dear Head of IAD,</p><p><b>"+e(who)+"</b> has submitted the following audit finding for your closure approval:</p>"
+     +"<p><b>Audit ID:</b> "+e(r.id)+"<br><b>Title:</b> "+e(r.t)+"<br><b>Department:</b> "+e(r.dep)+"<br><b>Owner:</b> "+e(r.own)+"</p>"
+     +"<p>Please sign in to the PHB Internal Audit Register Portal to review and approve closure.</p>"
+    ).catch(function(){});
+   }
   }else if(T.flow==="ISSUE_DEPARTMENT"){
    await callFlow("ISSUE_DEPARTMENT",{
     spId:String(r.spId),
