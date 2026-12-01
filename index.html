@@ -845,11 +845,11 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
         <select class="in" id="n3"><option value="">Select Department *</option></select>
       </div>
       <div class="row" style="margin-top:0">
-        <input class="in" id="n4" placeholder="Owner name (auto-fills from Outlook)">
+        <input class="in" id="n4" placeholder="Owner name ">
         <input class="in" id="n5" placeholder="Deadline description (e.g., Quarter 4 2026)">
       </div>
       <div>
-        <input class="in" id="n13" type="email" placeholder="Responsible owner email (e.g., owner@phb.com.my) — auto-fills name &amp; dept from Outlook" oninput="scheduleOwnerLookup(this.value)" onblur="lookupOwnerByEmail(this.value)">
+        <input class="in" id="n13" type="email" placeholder="Responsible owner email (e.g., owner@phb.com.my) " oninput="scheduleOwnerLookup(this.value)" onblur="lookupOwnerByEmail(this.value)">
         <div class="lookup-hint" id="ownerLookupStatus"></div>
       </div>
       <div class="row" style="margin-top:0">
@@ -1125,7 +1125,7 @@ async function lookupOwnerByEmail(val){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return;
  if(email===lastLookedUpEmail)return;
  lastLookedUpEmail=email;
- if(stEl)stEl.textContent="Looking up Outlook profile…";
+ if(stEl)stEl.textContent="Looking up profile…";
  try{
   var prof=await graph("/users/"+encodeURIComponent(email)+"?$select=displayName,department,mail,userPrincipalName");
   var foundName=prof.displayName||"";
@@ -1135,9 +1135,9 @@ async function lookupOwnerByEmail(val){
    fillDeps(foundDept);
    g("n3").value=foundDept;
   }
-  if(stEl)stEl.textContent="Filled from Outlook: "+(foundName||email)+(foundDept?" · "+foundDept:"");
+  if(stEl)stEl.textContent=" "+(foundName||email)+(foundDept?" · "+foundDept:"");
  }catch(err){
-  if(stEl)stEl.textContent="Could not auto-fill from Outlook (you can enter name & department manually).";
+  if(stEl)stEl.textContent=" enter name & department manually.";
  }
 }
 
@@ -2007,8 +2007,8 @@ function dr(){
  var canEditSec2=ad&&!locked&&inlineEditing&&!issued;
 
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
- var all=chronoLogs(r.lg||[]);
- var LH=function(a,em){return'<div class="tl">'+(a.length?a.map(function(l){return'<div><b>'+e(l.m)+'</b> <span style="color:var(--mut);font-size:13px">'+e(l.s)+'</span><div style="white-space:pre-wrap;margin:2px 0">'+e(l.n)+'</div><small style="color:var(--mut)">'+e(l.a)+' · '+e(l.d)+'</small></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
+ var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]);
+ var LH=function(a,em){return'<div class="tl">'+(a.length?a.map(function(l){return'<div><b>'+e(l.m||"Update")+'</b> <span style="color:var(--mut);font-size:13px">'+e(l.s||"")+'</span><div style="white-space:pre-wrap;margin:2px 0">'+e(l.n||"")+'</div><small style="color:var(--mut)">'+e(l.a||"-")+' · '+e(l.d||"-")+'</small></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
 
  var hasExt=(r.ex||0)>0;
  var secNum=1;
