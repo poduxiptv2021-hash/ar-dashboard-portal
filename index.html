@@ -1070,12 +1070,18 @@ function isPrivilegedViewer(){return isAdminRole()||isHodIadRole()}
 function isIssuedToDept(r){
  return r.rv==="Issued To Department"||r.rv==="Approved"||!!r.ap||r.st==="Closed";
 }
+/* Issued to department (or closure submitted) and not yet closed = waiting for Head of IAD */
+function isPendingHodIad(r){return r.st!=="Closed"&&isIssuedToDept(r)}
 
 /* ===== PHB COLOR-CODED STAGE BADGE ===== */
 function stageBadgeHtml(r){
  var rv=String(r.rv||"Draft").trim();
+ if(isHodIadRole()){
+  if(r.st==="Closed")return'<span class="stg-pill stg-issued">Approved &amp; Closed</span>';
+  if(isPendingHodIad(r))return'<span class="stg-pill stg-hod-approval">Pending Head of IAD Approval</span>';
+ }
  if(r.ap==="Boss Approval"){
-  return'<span class="stg-pill stg-hod-approval">Pending HOD IAD Approval</span>';
+  return'<span class="stg-pill stg-hod-approval">Pending Head of IAD Approval</span>';
  }
  if(rv==="IAD Check"||rv==="Checker Review"||rv==="Pending Head IAD Approval"){
   return'<span class="stg-pill stg-iad-check">'+e(rv)+'</span>';
@@ -1189,8 +1195,8 @@ function wfBottomButtons(r,dirtyDeptOwner){
  }
 
  if(isHodIadRole()){
-  if(r.st!=="Closed"&&r.ap==="Boss Approval"){
-   btns.push(b("cl_boss","Approve Closure & Close","p",SVG.check));
+  if(isPendingHodIad(r)){
+   btns.push(b("cl_boss","Approve & Resolve","p",SVG.check));
   }
   return btns;
  }
@@ -1243,6 +1249,7 @@ async function wf(a){
  if(!r){toast("Record not found.");return;}
  if(!r.spId||String(r.spId).trim()===""){toast("Cannot continue: SharePoint item ID (spId) is missing.");return;}
  if(a==="cl_boss"&&!isHodIadRole()){toast("Only Head of IAD (HOD IAD) can approve final closure.");return;}
+ if(a==="cl_boss"&&!isPendingHodIad(r)){toast("This finding has not been issued to the department yet.");return;}
  if(a==="hod_it_approve"&&!isHodItRole()){toast("Only HOD IT can approve and resolve IT findings.");return;}
 
  var who=(U&&U.name)||"";
@@ -1311,6 +1318,10 @@ async function wf(a){
   }
  }[a];
  if(!T)return;
+ if(a==="cl_boss"){
+  var hodCm=g("hodCommentInput")?g("hodCommentInput").value.trim():"";
+  if(hodCm)T.note+=" Comment: "+hodCm;
+ }
 
  if(isAdminRole()&&inlineEditing){
   applyInlineDomToRecord(r,true);
@@ -1324,7 +1335,7 @@ async function wf(a){
  if(a==="cl_boss"||a==="hod_it_approve"){r.st="Closed";r.hist=true;}
 
  r.lg=r.lg||[];
- r.lg.push({m:a==="hod_it_approve"?"HOD IT Approval":"Workflow",s:a==="hod_it_approve"?"Resolved (Closed)":(T.value||a),n:T.note,a:who,d:stamp()});
+ r.lg.push({m:a==="hod_it_approve"?"HOD IT Approval":(a==="cl_boss"?"Head of IAD Approval":"Workflow"),s:(a==="hod_it_approve"||a==="cl_boss")?"Resolved (Closed)":(T.value||a),n:T.note,a:who,d:stamp()});
  inlineEditing=false;
 
  try{
@@ -1368,7 +1379,7 @@ async function wf(a){
     submittedBy:who
    }));
    if((a==="cl_boss"||a==="hod_it_approve")&&T.recipientEmail){
-    notifyMany(T.recipientEmail,"[Audit "+r.id+"] Finding Closed & Resolved",
+    notifyMany(T.recipientEmail+(a==="cl_boss"&&CFG.IA_PIC_EMAIL?";"+CFG.IA_PIC_EMAIL:""),"[Audit "+r.id+"] Finding Closed & Resolved",
      "<p>Audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> has been approved and marked as <b>Resolved (Closed)</b> by "+e(who)+".</p>"
     ).catch(function(){});
    }
@@ -1395,15 +1406,16 @@ async function wf(a){
 
 async function postHodComment(){
  var r=cur_();
- if(!r||!isHodItRole()||r.st==="Closed")return;
+ if(!r||!(isHodItRole()||isHodIadRole())||r.st==="Closed")return;
  var el=g("hodCommentInput");
  var txt=el?el.value.trim():"";
  if(!txt){toast("Please enter a comment");return;}
  r.lg=r.lg||[];
- r.lg.push({m:"HOD IT Comment",s:"Comment",n:txt,a:U.name,d:stamp()});
+ var roleTag=isHodIadRole()?"HOD IAD":"HOD IT";
+ r.lg.push({m:roleTag+" Comment",s:"Comment",n:txt,a:U.name,d:stamp()});
  if(el)el.value="";
  var ok=await upd("Comment added to audit trail");
- if(ok)notifyPic(r,"HOD IT added a comment","Comment: "+e(txt));
+ if(ok)notifyPic(r,roleTag+" added a comment","Comment: "+e(txt));
 }
 
 async function extendOverdue(){
@@ -2116,6 +2128,11 @@ function dr(){
    +'<div class="sec-title"><span>'+(secNum++)+'. HOD IT Comments</span></div>'
    +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
   +'</div>';
+ }else if(hod&&!locked){
+  html+='<div class="sec-card">'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Head of IAD Comments</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Saved to the audit trail</span></div>'
+   +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment (also recorded when you approve)…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
+  +'</div>';
  }else if(usr&&!locked){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Update</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Optional attachment below</span></div>'
@@ -2146,7 +2163,7 @@ function dr(){
  }else if(hodIt){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Resolved and locked.":"HOD IT: add comments or approve to resolve & lock.")+'</span>');
  }else if(hod){
-  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(r.ap==="Boss Approval"&&!locked?"Pending your Head of IAD closure approval.":"View-only mode (Head of IAD).")+'</span>');
+  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Pending your Head of IAD approval. Approve to mark as Resolved (Closed).":"Not yet issued to department. You can add comments.")+'</span>');
  }else if(locked){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
  }
@@ -2337,4 +2354,3 @@ rd();boot();
 </script>
 </body>
 </html>
-```[cite: 13]
