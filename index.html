@@ -1135,7 +1135,7 @@ function isIssuedToDept(r){
  return r.rv==="Issued To Department"||r.rv==="Approved"||!!r.ap||r.st==="Closed";
 }
 /* Issued to department (or closure submitted) and not yet closed = waiting for Head of IAD */
-function isPendingHodIad(r){return r.st!=="Closed"&&isIssuedToDept(r)&&r.ap!=="Returned"}
+function isPendingHodIad(r){return r.st!=="Closed"&&isIssuedToDept(r)}
 
 /* ===== PHB COLOR-CODED STAGE BADGE ===== */
 function stageBadgeHtml(r){
@@ -1261,7 +1261,7 @@ function wfBottomButtons(r,dirtyDeptOwner){
 
  if(isHodIadRole()){
   if(isPendingHodIad(r)){
-   btns.push(b("return_hod","Return to Admin & Owner","v",SVG.send));
+   btns.push(b("return_hod","Resend to IAD Admin","v",SVG.send));
    btns.push(b("cl_boss","Approve & Resolve","p",SVG.check));
   }
   return btns;
@@ -1394,7 +1394,7 @@ async function wf(a){
  if(!T)return;
  if(a==="cl_boss"||a==="return_hod"){
   var hodCm=g("hodCommentInput")?g("hodCommentInput").value.trim():"";
-  if(a==="return_hod"&&!hodCm){toast("Please add a comment explaining what needs to be updated before returning.");return;}
+  if(a==="return_hod"&&!hodCm){toast("Please add a comment explaining what needs to be updated before resending.");return;}
   if(hodCm)T.note+=" Comment: "+hodCm;
  }
 
@@ -1469,7 +1469,7 @@ async function wf(a){
   else if(a==="iad_approve_issue"||a==="reissue")toast("Finding approved & issued to department."+(T.recipientEmail?"":" (Note: no OwnerEmail set)"));
   else if(a==="cl_ia")toast("Closure submitted to Head of IAD"+(hodEmail?" ("+hodEmail+")":"")+".");
   else if(a==="hod_it_approve")toast("Approved by HOD IT. Card is now Resolved and locked.");
-  else if(a==="return_hod")toast("Returned to IAD Admin and owner.");
+  else if(a==="return_hod")toast("Resent to IAD Admin (owner notified). You can still approve.");
   else if(a==="cl_boss")toast("Approved by Head of IAD. Finding moved to Resolved.");
  }catch(error){
   r.rv=oldValues.rv;
@@ -2328,7 +2328,7 @@ function dr(){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Resolved and locked.":"HOD IT: add comments or approve to resolve & lock.")+'</span>');
  }else if(hod){
   if(isPendingHodIad(r))leftBtns.push('<button class="btn '+(inlineEditing?"p":"")+'" type="button" onclick="'+(inlineEditing?"saveAdminInline()":"toggleInlineEdit()")+'">'+(inlineEditing?"Save Changes":"Edit")+'</button>');
-  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Pending your approval: edit if needed, then approve, or return to Admin & Owner with a comment.":"Not yet issued to department. You can add comments.")+'</span>');
+  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Pending your approval: edit if needed, then approve, or resend to IAD Admin with a comment. Approve stays available either way.":"Not yet issued to department. You can add comments.")+'</span>');
  }else if(locked){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
  }
