@@ -817,6 +817,7 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
               <th>Risk</th>
               <th>Due Date</th>
               <th>Links</th>
+              <th>Comment</th>
             </tr>
           </thead>
           <tbody id="tb"></tbody>
@@ -1071,7 +1072,12 @@ var SVG={
 };
 
 function localToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-var YR=null,PER="year",RY=null,PG=0,PGSIG="";
+var YR=null,PER="year",RY=null,RM="",PG=0,PGSIG="";
+function isCmt(l){var m=String(l&&l.m||"");return/Comment$/i.test(m)||/^IAD (?!edit)/i.test(m)||/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/.test(m)||m==="Update"}
+function latestCmt(r){return chronoLogs(Array.isArray(r.lg)?r.lg:[]).filter(isCmt).pop()}
+function grabLink(r){var el=g("lu");if(!el)return true;var u=el.value.trim();if(!u)return true;
+ if(!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return false}
+ r.at.push({n:u.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:u});el.value="";return true}
 function depsOf(r){return String(r.dep||"").split(/\s*;\s*/).filter(function(x){return x&&x!=="-"})}
 function cs(r){return r.st==="Closed"?"Closed":(r.st==="Overdue"?"Overdue":"Outstanding")}
 var ABBR={"company secretarial":"CosecD"};
@@ -1083,14 +1089,37 @@ function abbrMap(ks){
  ks.forEach(function(k){if(seen[m[k]]>1){var w=words(k);m[k]=w[0][0].toUpperCase()+(w[1]?w[1][0].toUpperCase()+w[1].slice(1,3).toLowerCase():"")+w.slice(2).map(function(x){return x[0].toUpperCase()}).join("")}});
  return m}
 function perRange(){
- var n=new Date(),y=n.getFullYear(),m=n.getMonth(),p2=function(x){return("0"+x).slice(-2)};
- if(PER==="month")return{a:y+"-"+p2(m+1)+"-01",b:y+"-"+p2(m+1)+"-31",label:n.toLocaleString("en-GB",{month:"long"})+" "+y};
- if(PER==="quarter"){var q=Math.floor(m/3);return{a:y+"-"+p2(q*3+1)+"-01",b:y+"-"+p2(q*3+3)+"-31",label:"Q"+(q+1)+" "+y}}
- if(PER==="all")return{a:"0000-01-01",b:"9999-12-31",label:"All Years"};
- var Y=Number(RY)||y;return{a:Y+"-01-01",b:Y+"-12-31",label:String(Y)}}
+ var MN=["January","February","March","April","May","June","July","August","September","October","November","December"],p2=function(x){return("0"+x).slice(-2)};
+ if(!RY){PER="all";return{a:"0000-01-01",b:"9999-12-31",label:"All Years"}}
+ if(RM){PER="month";return{a:RY+"-"+p2(RM)+"-01",b:RY+"-"+p2(RM)+"-31",label:MN[RM-1]+" "+RY}}
+ PER="year";return{a:RY+"-01-01",b:RY+"-12-31",label:String(RY)}}
 function RS(){var R=perRange();return VA().filter(function(r){return r.due&&r.due>=R.a&&r.due<=R.b})}
 function BF(){var R=perRange();return PER==="all"?[]:VA().filter(function(r){return r.due&&r.due<R.a&&r.st!=="Closed"})}
 function RV(){return RS().concat(BF())}
+function repExcel(){
+ var R=perRange(),W=XLSX.utils.book_new(),t=document.querySelector("#kpiTracker table.kt");
+ if(t)XLSX.utils.book_append_sheet(W,XLSX.utils.table_to_sheet(t),"Issue Summary");
+ var rows=RV().map(function(r){var o={AuditID:r.id,Title:r.t,Cycle:r.cy,Department:r.dep,Owner:r.own,DueDate:fmtDue(r),Status:displayStatus(r.st),Group:cs(r)==="Closed"?"Resolved":cs(r)};for(var k in o)o[k]=sx(o[k]);return o});
+ XLSX.utils.book_append_sheet(W,XLSX.utils.json_to_sheet(rows),"Findings");
+ saveFile("AR_Closure_Report_"+R.label.replace(/\s+/g,"_")+".xlsx",XLSX.write(W,{type:"array",bookType:"xlsx"}))}
+function repPdf(){
+ if(!window.jspdf){toast("PDF library not loaded");return}
+ var t=document.querySelector("#kpiTracker table.kt"),R=perRange(),h=document.querySelector("#kpiTracker h3");
+ var doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"}),y=16;
+ doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(h?h.textContent:"AR Closure Tracker",14,y);y+=7;
+ doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("Period: "+R.label+" (based on Due Date)",14,y);y+=6;
+ var T=RV(),f=function(c){return T.filter(function(r){return cs(r)===c}).length};
+ doc.text("Total: "+T.length+"   Outstanding: "+f("Outstanding")+"   Overdue: "+f("Overdue")+"   Resolved: "+f("Closed")+"   Closure rate: "+(T.length?Math.round(f("Closed")/T.length*100):0)+"%",14,y);y+=8;
+ if(t){
+  var n=t.rows[0].cells.length,lw=75,cw=(269-lw)/Math.max(1,n-1);
+  [].forEach.call(t.rows,function(tr,i){
+   if(y>185){doc.addPage();y=16}
+   doc.setFont("helvetica",i===0?"bold":"normal");doc.setFontSize(8);
+   [].forEach.call(tr.cells,function(c,j){doc.text(String(c.textContent).slice(0,j?8:50),14+(j?lw+(j-1)*cw:0),y)});
+   y+=6;doc.line(14,y-4,283,y-4)});
+  var lg=[].slice.call(t.rows[0].cells,1,-1).map(function(c){return c.textContent+" = "+c.title}).join(", ");
+  doc.setFontSize(8);doc.text(doc.splitTextToSize("Legend: "+lg,269),14,y+4)}
+ doc.save("AR_Closure_Report_"+R.label.replace(/\s+/g,"_")+".pdf")}
 function showPage(p){document.body.classList.toggle("pg-rep",p==="reports");if(p==="reports"){rep();window.scrollTo(0,0)}}
 function msHtml(id,sel){
  var cur=String(sel||"").split(/\s*;\s*/).filter(Boolean),opts=deptList();
@@ -1314,6 +1343,7 @@ async function wf(a){
  var r=cur_();
  if(!r){toast("Record not found.");return;}
  if(!r.spId||String(r.spId).trim()===""){toast("Cannot continue: SharePoint item ID (spId) is missing.");return;}
+ if(!grabLink(r))return;
  if(a==="cl_boss"&&!isHodIadRole()){toast("Only Head of IAD (HOD IAD) can approve final closure.");return;}
  if(a==="cl_boss"&&!isPendingHodIad(r)){toast("This finding has not been issued to the department yet.");return;}
  if(a==="return_hod"&&!(isHodIadRole()&&isPendingHodIad(r))){toast("Only the Head of IAD can return a finding that is pending approval.");return;}
@@ -1600,6 +1630,7 @@ function applyInlineDomToRecord(r,silent){
 
 async function saveAdminInline(){
  var r=cur_();if(!r||!canEditNow(r))return;
+ if(!grabLink(r))return;
  var changes=applyInlineDomToRecord(r,false);
 
  var noteTxt=g("inX")?g("inX").value.trim():"";
@@ -1638,10 +1669,12 @@ async function saveAdminInline(){
 
 async function lg(){
  if(!isUserRole()){toast("Only department users can submit monthly updates.");return}
- var r=cur_(),n=g("ln").value.trim();if(!n){toast("Please enter a progress narrative");return}
- r.lg.push({m:g("lm")&&g("lm").value||"Update",s:g("ls").value,n:n,a:U.name,d:stamp()});
- var ok=await upd("Monthly update posted successfully");
- if(ok)notifyPic(r,"Monthly update posted","Progress: "+e(r.lg[r.lg.length-1].s)+" - "+e(r.lg[r.lg.length-1].n));
+ var r=cur_(),n=g("ln").value.trim(),hasLink=!!(g("lu")&&g("lu").value.trim());
+ if(!n&&!hasLink){toast("Please enter a progress narrative or paste a link");return}
+ if(!grabLink(r))return;
+ if(n)r.lg.push({m:g("lm")&&g("lm").value||"Update",s:g("ls").value,n:n,a:U.name,d:stamp()});
+ var ok=await upd("Update submitted successfully");
+ if(ok&&n)notifyPic(r,"Monthly update posted","Progress: "+e(r.lg[r.lg.length-1].s)+" - "+e(r.lg[r.lg.length-1].n));
 }
 
 function isH(r){return!!r.hist||r.st==="Closed"}
@@ -1657,7 +1690,7 @@ async function addLink(){
 }
 function mailHtml(parts){
  var P="<p style='margin:0;'>";
- return P+"Dear Responsible Party,</p><br>"+parts.map(function(x){return P+x+"</p>"}).join("<br>")+"<br>"+P+"Regards,<br>AR Portal</p>";
+ return P+"Dear Owner,</p><br>"+parts.map(function(x){return P+x+"</p>"}).join("<br>")+"<br>"+P+"Regards,<br>AR Portal</p>";
 }
 async function notifyMany(to,subj,html){var l=String(to||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0&&x.indexOf("please")<0});for(var i=0;i<l.length;i++)await notify(l[i],subj,html)}
 function notifyPic(r,what,extra){return notifyMany(CFG.IA_PIC_EMAIL,"[Audit "+r.id+"] "+what,"<p><b>"+e(U.name)+"</b> ("+e(U.dep||"IAD")+") updated this finding.</p><p><b>"+e(r.t)+"</b><br>Status: "+e(r.st)+(extra?"<br>"+extra:"")+"</p>").catch(function(){})}
@@ -1956,7 +1989,7 @@ function kpi(){
  (function(m){VA().forEach(function(r){var y=yrOf(r);if(y)m[y]=1});yl=Object.keys(m).sort().reverse()})({});
  if(RY===null)RY=yl.indexOf(cyr)>=0?cyr:(yl[0]||cyr);
  var R=perRange(),A=RS(),B=BF(),all=A.concat(B);
- var mon=now.toLocaleString("en-GB",{month:"long"})+" "+cyr;
+ var mon=PER==="all"?"All Years":(PER==="month"?R.label:(RY===cyr?now.toLocaleString("en-GB",{month:"long"})+" "+cyr:"December "+RY));
  var ks=[];all.forEach(function(r){depsOf(r).forEach(function(d){if(ks.indexOf(d)<0)ks.push(d)})});ks.sort();
  var ab=abbrMap(ks),mn=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  var f=function(L,c){return L.filter(function(r){return cs(r)===c})};
@@ -1965,8 +1998,7 @@ function kpi(){
  var pc=function(c,t){return t?Math.round(c/t*100):0},rate=pc(Rs,T);
  var col=function(v){return v>=80?"#15803d":v>=50?"#b45309":"#b91c1c"};
  var sub=[];
- if(PER==="year"){for(var q=0;q<4;q++)(function(q){sub.push(["Due in Q"+(q+1)+" "+R.label,A.filter(function(r){return Math.floor((+r.due.slice(5,7)-1)/3)===q})])})(q)}
- else if(PER==="quarter"){var q0=Math.floor(now.getMonth()/3)*3;for(var i=0;i<3;i++)(function(mi){sub.push(["Due in "+mn[mi]+" "+cyr,A.filter(function(r){return+r.due.slice(5,7)-1===mi})])})(q0+i)}
+ if(PER==="year"){for(var q=0;q<12;q++)(function(q){sub.push(["Due in "+mn[q]+" "+R.label,A.filter(function(r){return+r.due.slice(5,7)-1===q})])})(q)}
  else if(PER==="all"){var yy={};A.forEach(function(r){yy[r.due.slice(0,4)]=1});Object.keys(yy).sort().forEach(function(y){sub.push(["Due in "+y,A.filter(function(r){return r.due.slice(0,4)===y})])})}
  else sub.push(["Due in "+R.label,A]);
  var rows=[];
@@ -1978,8 +2010,9 @@ function kpi(){
  el.innerHTML='<h3 style="margin:0 0 4px;font-size:20px;color:var(--navy);font-weight:800;text-align:center">Governance KPI - AR Closure Tracker as of '+mon+'</h3>'
   +'<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:12px">Period: <b>'+e(R.label)+'</b> · based on Due Date'+(B.length?' · includes '+B.length+' brought forward':'')+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:14px">'
-  +per.map(function(x){return'<button type="button" class="vtab'+(PER===x[0]?" on":"")+'" onclick="PER=\''+x[0]+'\';rep()">'+x[1]+'</button>'}).join("")
-  +(PER==="year"?'<select class="in" style="max-width:110px;flex:none" onchange="RY=this.value;rep()">'+yl.map(function(y){return'<option'+(y===RY?" selected":"")+'>'+y+'</option>'}).join("")+'</select>':"")+'</div>'
+  +'<select class="in" style="max-width:130px;flex:none" onchange="RY=this.value;if(!RY)RM=\'\';rep()"><option value=""'+(RY===""?" selected":"")+'>All years</option>'+yl.map(function(y){return'<option'+(y===RY?" selected":"")+'>'+y+'</option>'}).join("")+'</select>'
+  +'<select class="in" style="max-width:140px;flex:none"'+(RY===""?" disabled":"")+' onchange="RM=this.value;rep()"><option value="">All months</option>'+mn.map(function(m,i){return'<option value="'+(i+1)+'"'+(String(i+1)===String(RM)?" selected":"")+'>'+m+'</option>'}).join("")+'</select>'
+  +'<button type="button" class="btn" onclick="repExcel()">Download Excel</button><button type="button" class="btn" onclick="repPdf()">Download PDF</button></div>'
   +'<div style="display:flex;gap:14px;flex-wrap:wrap">'
   +card("#51920A","TOTAL FINDINGS",T)+card("#4f46e5","OUTSTANDING",Out,"#4f46e5")+card("#b91c1c","OVERDUE",Ov,"#b91c1c")+card("#15803d","RESOLVED",Rs,"#15803d")
   +'<div class="kc" style="border-color:#0e7fa8"><div class="kdon" style="background:conic-gradient(#0e7fa8 '+(rate*3.6)+'deg,#dbeafe 0)"><span>'+rate+'%</span></div><div><small>CLOSURE RATE</small><b style="color:#0e7fa8">'+rate+'%</b></div></div></div>'
@@ -2130,8 +2163,8 @@ function rd(){
  var pages=Math.max(1,Math.ceil(L.length/20));if(PG>=pages)PG=pages-1;if(PG<0)PG=0;
  g("tb").innerHTML=L.slice(PG*20,PG*20+20).map(function(r){
   var stg=isPrivilegedViewer()?(' '+stageBadgeHtml(r)):"";
-  return'<tr class="r" data-id="'+e(r.id)+'"><td><div class="t">'+e(r.t)+'</div><div class="id">'+e(r.id)+stg+(r.sync===false?' <span style="color:#b45309;display:inline-flex;align-items:center;gap:3px">'+SVG.warn+' not confirmed</span>':'')+'</div></td><td style="white-space:nowrap"><b>'+e(r.cy)+'</b></td><td><div class="cl">'+e(r.iss)+'</div></td><td>'+e(r.dep)+'</td><td>'+e(r.own)+'</td><td>'+pill(r.st)+'</td><td style="white-space:nowrap">'+rk(r.lk,r.im)+'</td><td style="white-space:nowrap">'+e(fmtDue(r))+'</td><td><span style="display:inline-flex;align-items:center;gap:5px">'+SVG.link+' '+r.at.length+'</span></td></tr>';
- }).join("")||'<tr><td colspan="9" style="text-align:center;color:var(--mut);padding:36px">No tickets match your current view or filters.</td></tr>';
+  return'<tr class="r" data-id="'+e(r.id)+'"><td><div class="t">'+e(r.t)+'</div><div class="id">'+e(r.id)+stg+(r.sync===false?' <span style="color:#b45309;display:inline-flex;align-items:center;gap:3px">'+SVG.warn+' not confirmed</span>':'')+'</div></td><td style="white-space:nowrap"><b>'+e(r.cy)+'</b></td><td><div class="cl">'+e(r.iss)+'</div></td><td>'+e(r.dep)+'</td><td>'+e(r.own)+'</td><td>'+pill(r.st)+'</td><td style="white-space:nowrap">'+rk(r.lk,r.im)+'</td><td style="white-space:nowrap">'+e(fmtDue(r))+'</td><td><span style="display:inline-flex;align-items:center;gap:5px">'+SVG.link+' '+r.at.length+'</span></td><td style="max-width:220px">'+(function(c){return c?'<div class="cl">'+e(String(c.n||"").slice(0,80))+(String(c.n||"").length>80?"…":"")+'</div><div class="id">'+e(c.a||"-")+' · '+e(c.d||"")+'</div>':'-'})(latestCmt(r))+'</td></tr>';
+ }).join("")||'<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:36px">No tickets match your current view or filters.</td></tr>';
  var pgEl=g("pg");if(!pgEl){pgEl=document.createElement("div");pgEl.id="pg";g("tb").closest(".tw").insertAdjacentElement("afterend",pgEl)}
  var ch=function(pts){return'<svg class="ico" viewBox="0 0 24 24"><polyline points="'+pts+'"/></svg>'};
  pgEl.innerHTML='<div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px;font-size:13px;color:var(--mut)"><span>'+(L.length?(PG*20+1)+"–"+Math.min(L.length,PG*20+20)+" of "+L.length:"0 tickets")+' · Page '+(PG+1)+'/'+pages+'</span>'
@@ -2310,16 +2343,21 @@ function dr(){
  var canModifyAtt=(ad||usr)&&!locked;
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Supporting Evidence (Optional SharePoint Link)</span><span>'+(r.at||[]).length+' link(s)</span></div>'
-  +(canModifyAtt?'<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Optional: paste SharePoint document/folder https:// link"><button class="btn" type="button" style="flex:none" onclick="addLink()">Add link</button></div>':'')
+  +(canModifyAtt?'<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Optional: paste SharePoint link (saved when you submit)"></div>':'')
   +(r.at.map(function(a,i){
     var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
     return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canModifyAtt?'<button class="btn" type="button" title="Remove link" onclick="da('+i+')">'+SVG.close+'</button>':"")+'</div></div>';
   }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet (optional).</div>')
  +'</div>';
 
+ var cmts=all.filter(isCmt),trail=all.filter(function(l){return!isCmt(l)});
  html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+all.length+' record(s)</span></div>'
-  +LH(all,"No audit trail events recorded yet.")
+  +'<div class="sec-title"><span>'+(secNum++)+'. Comments</span><span>'+cmts.length+' comment(s)</span></div>'
+  +LH(cmts,"No comments yet.")
+ +'</div>';
+ html+='<div class="sec-card">'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'
+  +LH(trail,"No audit trail events recorded yet.")
  +'</div>';
 
  var leftBtns=[];
