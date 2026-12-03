@@ -1455,21 +1455,14 @@ async function wf(a){
     submittedBy:who
    }));
    if(a==="return_hod"){
-    notifyMany(String(r.oe||"")+";"+(CFG.IA_PIC_EMAIL||""),"[Audit "+r.id+"] Returned by Head of IAD: "+r.t,"<p>Audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> was returned by "+e(who)+" (Head of IAD) for update.</p><p>"+e(T.note)+"</p><p>Please review the update in the AR Portal.</p>").catch(function(){});
+    notifyMany(String(r.oe||"")+";"+(CFG.IA_PIC_EMAIL||""),"[Audit "+r.id+"] Returned by Head of IAD: "+r.t,mailHtml(["Audit Finding <b>"+e(r.id)+" - "+e(r.t)+"</b> was resent by "+e(who)+" (Head of IAD) to IAD Admin for update.",e(T.note),"Please refer to the AR Portal for details."])).catch(function(){});
    }
    if((a==="cl_boss"||a==="hod_it_approve")&&T.recipientEmail){
-    notifyMany(
-        T.recipientEmail+(a==="cl_boss"&&CFG.IA_PIC_EMAIL?";"+CFG.IA_PIC_EMAIL:""),
-        "[Audit "+r.id+"] Finding Closed & Resolved",
-        "<p style='margin:0;'>Hi All,</p>" +
-        "<br>" +
-        "<p style='margin:0;'>Audit Finding <b>"+e(r.id)+" - "+e(r.t)+"</b> has been approved for closure and marked as <b>Resolved (Closed)</b>.</p>" +
-        "<br>" +
-        "<p style='margin:0;'>Please refer to the AR Portal for the updated status.</p>" +
-        "<br>" +
-        "<p style='margin:0;'>Thank you.<br>AR Portal</p>"
+    notifyMany(T.recipientEmail+(a==="cl_boss"&&CFG.IA_PIC_EMAIL?";"+CFG.IA_PIC_EMAIL:""),"[Audit "+r.id+"] Finding Closed & Resolved",
+     mailHtml(["Audit Finding <b>"+e(r.id)+" - "+e(r.t)+"</b> has been approved for closure and marked as <b>Resolved (Closed)</b>.","Please refer to the AR Portal for details."])
     ).catch(function(){});
-}
+   }
+  }
 
   rd();dr();
   if(a==="submit_review")toast("Finding submitted for IAD Check.");
@@ -1516,9 +1509,7 @@ async function sendExtensionEmail(r,oldDue,newDue,reason){
  if(!list.length)throw new Error("no recipient email found");
  var who=(U&&U.name)||"IAD Admin";
  var subject="[Audit "+r.id+"] Deadline Extended ("+r.ex+" of 3): "+r.t;
- var html="<p>The deadline for audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> ("+e(r.dep)+") has been extended by "+e(who)+".</p>"
-  +"<p>Previous due date: <b>"+e(oldDue)+"</b><br>New due date: <b>"+e(newDue)+"</b><br>Extension: <b>"+r.ex+" of 3</b><br>Reason: "+e(reason)+"</p>"
-  +"<p>Please review the update in the AR Portal.</p>";
+ var html=mailHtml(["The deadline for Audit Finding <b>"+e(r.id)+" - "+e(r.t)+"</b> ("+e(r.dep)+") has been extended by "+e(who)+".","Previous due date: <b>"+e(oldDue)+"</b><br>New due date: <b>"+e(newDue)+"</b><br>Extension: <b>"+r.ex+" of 3</b><br>Reason: "+e(reason),"Please refer to the AR Portal for details."]);
  if(isSet(CFG.F_EXTENSION_ALERT)){
   await callFlow("EXTENSION_ALERT",{toEmail:list.join(";"),subject:subject,body:html,spId:String(r.spId||""),auditId:String(r.id||""),title:String(r.t||""),department:String(r.dep||""),owner:String(r.own||""),ownerEmail:String(r.oe||""),oldDueDate:String(oldDue||""),newDueDate:String(newDue||""),extensionCount:Number(r.ex)||0,reason:String(reason||""),extendedBy:String(who)});
   return;
@@ -1663,6 +1654,10 @@ async function addLink(){
  r.at.push({n:u.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:u});
  g("lu").value="";
  await upd("SharePoint link added");
+}
+function mailHtml(parts){
+ var P="<p style='margin:0;'>";
+ return P+"Dear Responsible Party,</p><br>"+parts.map(function(x){return P+x+"</p>"}).join("<br>")+"<br>"+P+"Regards,<br>AR Portal</p>";
 }
 async function notifyMany(to,subj,html){var l=String(to||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0&&x.indexOf("please")<0});for(var i=0;i<l.length;i++)await notify(l[i],subj,html)}
 function notifyPic(r,what,extra){return notifyMany(CFG.IA_PIC_EMAIL,"[Audit "+r.id+"] "+what,"<p><b>"+e(U.name)+"</b> ("+e(U.dep||"IAD")+") updated this finding.</p><p><b>"+e(r.t)+"</b><br>Status: "+e(r.st)+(extra?"<br>"+extra:"")+"</p>").catch(function(){})}
