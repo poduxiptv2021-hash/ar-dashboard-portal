@@ -1111,7 +1111,7 @@ function fmtDue(r){var m=String(r.due||"").match(/^(\d{4})-(\d{2})-(\d{2})/);ret
 function yrOf(r){var m=String(r.due||"").match(/^(\d{4})/);return m?m[1]:""}
 function raisedYr(r){var m=String(r.id||"").match(/^AUD-(\d{4})/)||String(r.dl||"").match(/(20\d\d)/)||String(r.due||"").match(/^(\d{4})/);return m?+m[1]:0}
 function closedYr(r){var y=0;(r.lg||[]).forEach(function(l){if(l&&/Closed/.test(String(l.s||""))){var m=String(l.d||"").match(/(20\d\d)/);if(m)y=+m[1]}});return y}
-function canEditNow(r){return!!r&&r.st!=="Closed"&&(isAdminRole()||(isHodIadRole()&&isPendingHodIad(r)))}
+function canEditNow(r){return!!r&&r.st!=="Closed"&&isAdminRole()}
 var _lb=0;function LB(d){_lb=Math.max(0,_lb+d);var b=document.getElementById("gbar");if(b)b.style.display=_lb?"block":"none"}
 function autoOverdue(r){
  if(r.due&&r.due<localToday()&&(r.st==="Open"||r.st==="In Progress"||r.st==="Extended")){r.st="Overdue";r.hist=false}
@@ -1458,11 +1458,18 @@ async function wf(a){
     notifyMany(String(r.oe||"")+";"+(CFG.IA_PIC_EMAIL||""),"[Audit "+r.id+"] Returned by Head of IAD: "+r.t,"<p>Audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> was returned by "+e(who)+" (Head of IAD) for update.</p><p>"+e(T.note)+"</p><p>Please review the update in the AR Portal.</p>").catch(function(){});
    }
    if((a==="cl_boss"||a==="hod_it_approve")&&T.recipientEmail){
-    notifyMany(T.recipientEmail+(a==="cl_boss"&&CFG.IA_PIC_EMAIL?";"+CFG.IA_PIC_EMAIL:""),"[Audit "+r.id+"] Finding Closed & Resolved",
-     "<p>Audit finding <b>"+e(r.id)+" — "+e(r.t)+"</b> has been approved and marked as <b>Resolved (Closed)</b> by "+e(who)+".</p>"
+    notifyMany(
+        T.recipientEmail+(a==="cl_boss"&&CFG.IA_PIC_EMAIL?";"+CFG.IA_PIC_EMAIL:""),
+        "[Audit "+r.id+"] Finding Closed & Resolved",
+        "<p style='margin:0;'>Hi All,</p>" +
+        "<br>" +
+        "<p style='margin:0;'>Audit Finding <b>"+e(r.id)+" - "+e(r.t)+"</b> has been approved for closure and marked as <b>Resolved (Closed)</b>.</p>" +
+        "<br>" +
+        "<p style='margin:0;'>Please refer to the AR Portal for the updated status.</p>" +
+        "<br>" +
+        "<p style='margin:0;'>Thank you.<br>AR Portal</p>"
     ).catch(function(){});
-   }
-  }
+}
 
   rd();dr();
   if(a==="submit_review")toast("Finding submitted for IAD Check.");
@@ -2295,7 +2302,7 @@ function dr(){
  }else if(hod&&!locked){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Head of IAD Comments</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Saved to the audit trail</span></div>'
-   +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment (required when returning; also recorded when you approve)…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
+   +'<div style="color:var(--mut);font-size:13px">Type your comment in the box at the bottom, then Add Comment, Resend to IAD Admin, or Approve &amp; Resolve.</div>'
   +'</div>';
  }else if(usr&&!locked){
   html+='<div class="sec-card">'
@@ -2327,8 +2334,8 @@ function dr(){
  }else if(hodIt){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Resolved and locked.":"HOD IT: add comments or approve to resolve & lock.")+'</span>');
  }else if(hod){
-  if(isPendingHodIad(r))leftBtns.push('<button class="btn '+(inlineEditing?"p":"")+'" type="button" onclick="'+(inlineEditing?"saveAdminInline()":"toggleInlineEdit()")+'">'+(inlineEditing?"Save Changes":"Edit")+'</button>');
-  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Pending your approval: edit if needed, then approve, or resend to IAD Admin with a comment. Approve stays available either way.":"Not yet issued to department. You can add comments.")+'</span>');
+  if(!locked)leftBtns.push('<input class="in" id="hodCommentInput" placeholder="Type comment here (required to resend)…" style="min-width:260px;flex:1;max-width:420px"><button class="btn" type="button" onclick="postHodComment()">Add Comment</button>');
+  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Type a comment and Resend to IAD Admin, or Approve & Resolve.":"Not yet issued to department. You can add comments.")+'</span>');
  }else if(locked){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
  }
