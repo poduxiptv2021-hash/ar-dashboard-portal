@@ -769,7 +769,7 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
     <div class="sh">
       <span class="eb2">Tickets Queue</span>
       <h2>All Audit Tickets</h2>
-      <p>Your assigned audits and permitted department/company audits. Closed items move to Resolved.</p>
+      <p>All tickets listed together. Closed items automatically move to Resolved.</p>
     </div>
     <div class="tools">
       <div class="view-tabs" role="tablist">
@@ -777,12 +777,7 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
         <button type="button" class="vtab" id="tabResolved" onclick="setQueueMode('resolved')">Resolved (Closed)</button>
         <button type="button" class="vtab" id="tabEvery" onclick="setQueueMode('all')">All</button>
       </div>
-      <div class="view-tabs" id="scopeTabs" role="group" aria-label="Audit visibility" style="margin-right:0">
-<button type="button" class="vtab on" id="scopeAll" onclick="setScopeMode('all')">My Accessible Audits</button>
-<button type="button" class="vtab" id="scopeMine" onclick="setScopeMode('mine')">My Personal Audits</button>
-<button type="button" class="vtab" id="scopeOrg" onclick="setScopeMode('org')">Department / Company Audits</button>
-</div>
-<button class="btn" id="impB" onclick="show('impM')">
+      <button class="btn" id="impB" onclick="show('impM')">
         <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         Import historical data
       </button>
@@ -1077,7 +1072,7 @@ var SVG={
 };
 
 function localToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-var YR=null,PER="year",RY=null,RM="",PG=0,PGSIG="",scopeMode="all";
+var YR=null,PER="year",RY=null,RM="",PG=0,PGSIG="";
 function isCmt(l){var m=String(l&&l.m||"");return/Comment$/i.test(m)||/^IAD (?!edit)/i.test(m)||/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/.test(m)||m==="Update"}
 function latestCmt(r){return chronoLogs(Array.isArray(r.lg)?r.lg:[]).filter(isCmt).pop()}
 function grabLink(r){var el=g("lu");if(!el)return true;var u=el.value.trim();if(!u)return true;
@@ -1674,8 +1669,7 @@ async function saveAdminInline(){
 
 async function lg(){
  if(!isUserRole()){toast("Only department users can submit monthly updates.");return}
- var r=cur_();if(!isPersonalAudit(r)){toast("Only an assigned audit owner can submit updates.");return;}
- var n=g("ln").value.trim(),hasLink=!!(g("lu")&&g("lu").value.trim());
+ var r=cur_(),n=g("ln").value.trim(),hasLink=!!(g("lu")&&g("lu").value.trim());
  if(!n&&!hasLink){toast("Please enter a progress narrative or paste a link");return}
  if(!grabLink(r))return;
  if(n)r.lg.push({m:g("lm")&&g("lm").value||"Update",s:g("ls").value,n:n,a:U.name,d:stamp()});
@@ -1687,7 +1681,7 @@ function isH(r){return!!r.hist||r.st==="Closed"}
 function monthOpts(){var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],d=new Date(),o="";for(var i=-2;i<10;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o+="<option"+(i===0?" selected":"")+">"+M[x.getMonth()]+" "+x.getFullYear()+"</option>"}return o}
 async function addLink(){
  var r=cur_();
- if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole()||(isUserRole()&&!isPersonalAudit(r)))return;
+ if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole())return;
  var u=g("lu").value.trim();
  if(!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return}
  r.at.push({n:u.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:u});
@@ -1719,48 +1713,19 @@ function deptMatches1(findingDept,userDept){
  return a.indexOf(b)>=0||b.indexOf(a)>=0;
 }
 
-  /* Access view uses existing Department and OwnerEmail fields.
-     For subsidiaries, Department already contains the company name.
-     This is UI filtering, NOT a replacement for flow/SharePoint authorization. */
-  var SUBSIDIARY_NAMES=["PHB Property Ventures Berhad","PHB Asset Management Berhad","PHB Facility Management Berhad"];
-  function exactOrg(a,b){return normDept(a)===normDept(b)&&!!normDept(a)}
-  function subsidiaryName(v){return SUBSIDIARY_NAMES.find(function(n){return exactOrg(n,v)})||""}
-  function userCompany(){
-    if(!U)return "";
-    return subsidiaryName(U.company)||subsidiaryName(U.dep)||"Pelaburan Hartanah Berhad";
-  }
-  function isPersonalAudit(r){
-    if(!U||!U.email)return false;
-    var em=String(U.email).trim().toLowerCase();
-    return String(r.oe||"").split(/[;,\s]+/).some(function(x){return x.trim().toLowerCase()===em});
-  }
-  function isOrgAudit(r){
-    if(!U)return false;
-    var co=userCompany(),sub=subsidiaryName(co);
-    if(sub){return depsOf(r).some(function(d){return exactOrg(d,sub)})}
-    // PHB HQ: department-level, never a subsidiary label.
-    if(!U.dep||subsidiaryName(U.dep))return false;
-    return depsOf(r).some(function(d){return !subsidiaryName(d)&&deptMatches(d,U.dep)});
-  }
-  function vis(r){
-    if(!U)return false;
-    if(isAdminRole()||isHodIadRole())return true;
-    if(isHodItRole())return deptMatches(r.dep,"Information Technology Department")||deptMatches(r.dep,U.dep)||isPersonalAudit(r);
-    if(!isIssuedToDept(r))return false;
-    return isPersonalAudit(r)||isOrgAudit(r);
-  }
-  function scopeVisible(r){
-    if(!scopeVisible(r))return false;
-    if(scopeMode==="mine")return isPersonalAudit(r);
-    if(scopeMode==="org")return isOrgAudit(r);
-    return true;
-  }
-  function setScopeMode(mode){
-    scopeMode=["all","mine","org"].includes(mode)?mode:"all";
-    [["scopeAll","all"],["scopeMine","mine"],["scopeOrg","org"]].forEach(function(pair){var b=g(pair[0]);if(b)b.classList.toggle("on",scopeMode===pair[1]);});
-    PG=0;rd();
-  }
-  function VA(){return D.filter(scopeVisible)}
+function vis(r){
+ if(!U)return false;
+ if(isAdminRole()||isHodIadRole())return true;
+ if(isHodItRole()){
+  return deptMatches(r.dep,"Information Technology Department")||deptMatches(r.dep,U.dep);
+ }
+ var issued=isIssuedToDept(r);
+ if(!issued)return false;
+ var emailOk=String(r.oe||"").toLowerCase().split(/[;, ]+/).indexOf(String(U.email||"").toLowerCase())>=0;
+ var depOk=deptMatches(r.dep,U.dep);
+ return emailOk||depOk;
+}
+function VA(){return D.filter(vis)}
 function V(){return VA().filter(function(r){return!YR||yrOf(r)===YR})}
 function nextId(){var y=new Date().getFullYear(),m=0;D.forEach(function(r){var x=String(r.id).match(/^AUD-(\d{4})-(\d+)$/);if(x&&+x[1]===y&&+x[2]>m)m=+x[2]});return"AUD-"+y+"-"+("000"+(m+1)).slice(-3)}
 
@@ -1944,8 +1909,7 @@ async function getRole(email,fallbackDep){
   roleCode:classifyRole(role,dep),
   active:a===undefined||a===true||a==="true"||a==="Yes"||a===1,
   name:r.name||r.Title||"",
-  dep:dep,
-  company:r.company||r.Company||r.companyName||r.CompanyName||""
+  dep:dep
  };
 }
 
@@ -1954,12 +1918,11 @@ async function login(){
  var m=missing();if(m.length){er.textContent="Please input configuration keys for: "+m.join(", ");return}
  try{
   await getToken();
-  var a=MS.getAllAccounts()[0],email=(a.username||"").toLowerCase(),name=a.name||email,dep="",company="";
+  var a=MS.getAllAccounts()[0],email=(a.username||"").toLowerCase(),name=a.name||email,dep="";
   try{
-   var me=await graph("/me?$select=displayName,department,companyName,mail,officeLocation");
+   var me=await graph("/me?$select=displayName,department,mail,officeLocation");
    name=me.displayName||name;
    dep=me.department||me.officeLocation||"";
-   company=me.companyName||"";
   }catch(x){}
   var ro=await getRole(email,dep);
   var roleCode=ro.found?ro.roleCode:"USER";
@@ -1969,10 +1932,8 @@ async function login(){
   }
   if(roleCode==="HOD_IAD")HOD_IAD_EMAIL=email;
   dep=ro.dep||dep||(roleCode==="HOD_IT"?"Information Technology Department":"");
-  company=ro.company||company||"";
   U={
    email:email,
-   company:company,
    name:ro.name||name,
    dep:(roleCode==="ADMIN"||roleCode==="HOD_IAD")?"":dep,
    admin:roleCode==="ADMIN",
@@ -1991,12 +1952,11 @@ async function enter(){
  var roleLabel=isHodIadRole()?"Head of IAD (HOD IAD)":(isHodItRole()?"HOD IT · "+e(U.dep||"IT"):(isAdminRole()?"IAD Admin":(U.dep?"Dept · "+e(U.dep):"Staff · "+e(U.email))));
  g("uchip").innerHTML="<b>"+e(U.name)+"</b><br><span style='opacity:.8'>"+roleLabel+"</span>";
  setP(U.role);
- if(g("scopeOrg"))g("scopeOrg").textContent=subsidiaryName(userCompany())?"Company Audits":"Department Audits";
  try{await spLoad()}catch(x){D=[];toast("SharePoint load warning: "+x.message)}
  fillDeps();rd();toast("Signed in successfully");
 }
 
-function logout(){U=null;D=[];cur=null;scopeMode="all";inlineEditing=false;HOD_IAD_EMAIL="";document.body.classList.remove("auth");hide("ov");g("lgn").style.display="grid";rd()}
+function logout(){U=null;D=[];cur=null;inlineEditing=false;HOD_IAD_EMAIL="";document.body.classList.remove("auth");hide("ov");g("lgn").style.display="grid";rd()}
 
 function fillDeps(extra){
  var l=deptList(extra);
@@ -2199,7 +2159,7 @@ function rd(){
   return(r.t+r.iss+r.dep+r.own+r.id).toLowerCase().indexOf(q)>-1;
  });
 
- var sig=[q,fs,fd,YR,queueMode,scopeMode].join("|");if(sig!==PGSIG){PGSIG=sig;PG=0}
+ var sig=[q,fs,fd,YR,queueMode].join("|");if(sig!==PGSIG){PGSIG=sig;PG=0}
  var pages=Math.max(1,Math.ceil(L.length/20));if(PG>=pages)PG=pages-1;if(PG<0)PG=0;
  g("tb").innerHTML=L.slice(PG*20,PG*20+20).map(function(r){
   var stg=isPrivilegedViewer()?(' '+stageBadgeHtml(r)):"";
@@ -2372,7 +2332,7 @@ function dr(){
    +'<div class="sec-title"><span>'+(secNum++)+'. Head of IAD Comments</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Saved to the audit trail</span></div>'
    +'<textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Type your comment here. It is saved to the audit trail when you Resend to IAD Admin (required) or Approve &amp; Resolve (optional)."></textarea>'
   +'</div>';
- }else if(usr&&!locked&&isPersonalAudit(r)){
+ }else if(usr&&!locked){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Update</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Optional attachment below</span></div>'
    +'<div class="row" style="margin-top:0"><select class="in" id="lm">'+monthOpts()+'</select><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div>'
@@ -2380,7 +2340,7 @@ function dr(){
   +'</div>';
  }
 
- var canModifyAtt=(ad||(usr&&isPersonalAudit(r)))&&!locked;
+ var canModifyAtt=(ad||usr)&&!locked;
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Supporting Evidence (Optional SharePoint Link)</span><span>'+(r.at||[]).length+' link(s)</span></div>'
   +(canModifyAtt?'<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Optional: paste SharePoint link (saved when you submit)"></div>':'')
@@ -2413,7 +2373,7 @@ function dr(){
  }
 
  var rightBtns=[];
- if(usr&&!locked&&isPersonalAudit(r)){
+ if(usr&&!locked){
   rightBtns.push('<button class="btn p" type="button" onclick="lg()">Submit Update</button>');
  }
  var wfBtns=(ad||hod||hodIt)?wfBottomButtons(r,false):[];
@@ -2442,7 +2402,7 @@ async function upd(m){
 
 async function da(i){
  var r=cur_();
- if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole()||(isUserRole()&&!isPersonalAudit(r)))return;
+ if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole())return;
  r.at.splice(i,1);
  await upd("Link removed");
 }
