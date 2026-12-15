@@ -1173,19 +1173,17 @@ function isPrivilegedViewer(){return isAdminRole()||isHodIadRole()}
 function isIssuedToDept(r){
  return r.rv==="Issued To Department"||r.rv==="Approved"||!!r.ap||r.st==="Closed";
 }
-/* Issued to department (or closure submitted) and not yet closed = waiting for Head of IAD */
-function isPendingHodIad(r){return r.st!=="Closed"&&isIssuedToDept(r)}
+/* Only pending Head of IAD when IAD Admin submits closure (r.ap === "Boss Approval") */
+function isPendingHodIad(r){
+ return r.st!=="Closed" && (r.ap==="Boss Approval" || r.st==="Awaiting Closure Approval");
+}
 
 /* ===== PHB COLOR-CODED STAGE BADGE ===== */
 function stageBadgeHtml(r){
  var rv=String(r.rv||"Draft").trim();
  if(r.st==="Closed")return'<span class="stg-pill stg-issued">Approved &amp; Closed</span>';
  if(r.ap==="Returned"&&r.st!=="Closed")return'<span class="stg-pill stg-hod-approval">Returned by Head of IAD</span>';
- if(isHodIadRole()){
-  if(r.st==="Closed")return'<span class="stg-pill stg-issued">Approved &amp; Closed</span>';
-  if(isPendingHodIad(r))return'<span class="stg-pill stg-hod-approval">Pending Head of IAD Approval</span>';
- }
- if(r.ap==="Boss Approval"){
+ if(isPendingHodIad(r)){
   return'<span class="stg-pill stg-hod-approval">Pending Head of IAD Approval</span>';
  }
  if(rv==="IAD Check"||rv==="Checker Review"||rv==="Pending Head IAD Approval"){
