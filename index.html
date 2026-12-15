@@ -1672,9 +1672,22 @@ async function saveAdminInline(){
   return;
  }
 
+ // NEW: Notify Owner via Email & Teams when IAD Admin adds a comment/recommendation
+ if(noteTxt && r.oe){
+  notifyMany(
+   r.oe,
+   "[Audit " + r.id + "] New IAD " + noteType + ": " + r.t,
+   mailHtml([
+    "Internal Audit Department (" + e(U.name) + ") has added a new <b>" + e(noteType) + "</b> on Finding <b>" + e(r.id) + " - " + e(r.t) + "</b>:",
+    "<b>" + e(noteType) + ":</b> " + e(noteTxt),
+    "Please log in to the Internal Audit Register Portal to view and respond."
+   ])
+  ).catch(function(err){ console.warn("Notification failed:", err); });
+ }
+
  inlineEditing=false;
  rd();dr();
- toast(changes.length?"Changes saved to SharePoint":"IAD note saved to SharePoint");
+ toast(changes.length?"Changes saved to SharePoint":"IAD note saved & owner notified");
 }
 
 async function lg(){
