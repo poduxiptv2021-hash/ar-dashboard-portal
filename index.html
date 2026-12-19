@@ -673,6 +673,29 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 .sec-card{border-left:4px solid #51920A;border-radius:14px;box-shadow:0 2px 10px rgba(23,47,75,.06)}
 .sec-title{font-size:16px}
 #kp .k{border-top:4px solid #51920A}#kp .k:nth-child(2){border-top-color:#4f46e5}#kp .k:nth-child(3){border-top-color:#b91c1c}#kp .k:nth-child(5){border-top-color:#0e7fa8}
+.dash{display:grid;gap:16px}
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.dc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(23,47,75,.05)}
+.dc.red{background:#fdf0f0;border-color:#efc2c2}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy)}
+.dp{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef4e6;color:#2b4e05;border:1px solid #c9dfb1;white-space:nowrap}
+.dc.red .dp{background:#fbe0e0;color:#8f1d1d;border-color:#efb0b0}
+.dn{font-size:34px;font-weight:800;color:var(--navy);margin:8px 0 6px}
+.ds{font-size:12.5px;color:var(--mut);border-top:1px solid var(--bd);padding-top:8px}
+.dpan{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.dbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#eef1f5}
+.dbr{display:grid;grid-template-columns:minmax(120px,220px) 1fr 34px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.drisk{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:12px}
+.dring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center}
+.dring span{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--navy)}
+.dleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mut)}
+.dleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.dr{width:min(1240px,96vw)!important;max-height:92vh!important}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.dcol{min-width:0}
+#addM > div{width:min(980px,96vw)!important}
+#addM textarea{min-height:90px}
+@media(max-width:900px){.dpan,.dgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1704,6 +1727,36 @@ function V(){
  var L=VA();
  if(isUserRole())return L.filter(function(r){return(!OVY||String(r.due||"").slice(0,4)===OVY)&&(!OVM||String(r.due||"").slice(5,7)===OVM)});
  return L.filter(function(r){return!YR||yrOf(r)===YR})}
+function riskLv(r){var v=function(x){x=String(x||"").charAt(0).toUpperCase();return x==="H"||x==="C"?3:x==="L"?1:2},a=v(r.lk),b=v(r.im);return a===3||b===3?"High":(a===1&&b===1?"Low":"Medium")}
+function dashHtml(){
+ var L=V(),f=function(c){return L.filter(function(r){return cs(r)===c})},O=f("Outstanding"),OV=f("Overdue"),RS=f("Closed"),T=L.length;
+ var cnt=function(A,s){return A.filter(function(r){return r.st===s}).length};
+ var rk=function(A){var o={High:0,Medium:0,Low:0};A.forEach(function(r){o[riskLv(r)]++});return o},ro=rk(OV),ra=rk(L);
+ var pct=T?Math.round(RS.length/T*100):0,nd={};L.forEach(function(r){depsOf(r).forEach(function(d){nd[d]=1})});
+ var card=function(cls,t,pill,n,sub){return'<div class="dc'+cls+'"><div class="dt"><span>'+t+'</span><span class="dp">'+pill+'</span></div><div class="dn">'+n+'</div><div class="ds">'+sub+'</div></div>'};
+ var h='<div class="dcards">'
+  +card("","Total Audit Findings",Object.keys(nd).length+" departments",T,"Outstanding "+O.length+" · Resolved "+RS.length)
+  +card("","Open Issues","Active Attention",'<span style="color:#1d4ed8">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
+  +card(" red","Overdue Findings",OV.length?"Requires Immediate Action":"On Track",'<span style="color:#b91c1c">'+OV.length+'</span>',"High "+ro.High+" · Medium "+ro.Medium+" · Low "+ro.Low+" risk")
+  +card("","Resolved &amp; Closed","Approved &amp; Closed",'<span style="color:#15803d">'+RS.length+'</span>',"Closed findings in view");
+ if(isUserRole())h+=card("","Closure Rate","Resolved ÷ Total",'<span style="color:#0e7fa8">'+pct+'%</span>',RS.length+" of "+T+" findings resolved");
+ h+='</div>';
+ var dm={};L.forEach(function(r){depsOf(r).forEach(function(d){var o=dm[d]=dm[d]||{O:0,V:0,R:0,t:0};o[{Outstanding:"O",Overdue:"V",Closed:"R"}[cs(r)]]++;o.t++})});
+ var dk=Object.keys(dm).sort(function(a,b){return dm[b].t-dm[a].t}).slice(0,8),mx=Math.max(1,dk.length?dm[dk[0]].t:1),seg=function(n,c){return n?'<div style="width:'+(n/mx*100)+'%;background:'+c+'" title="'+n+'"></div>':""};
+ var tot=ra.High+ra.Medium+ra.Low||1,hp=ra.High/tot*360,mp=hp+ra.Medium/tot*360,pc=function(n){return Math.round(n/tot*100)+"%"};
+ h+='<div class="dpan"><div class="dc"><div class="dt"><span>Findings by Department &amp; Status</span><span class="dleg"><span><i style="background:#4f46e5"></i>Outstanding</span><span><i style="background:#b91c1c"></i>Overdue</span><span><i style="background:#51920A"></i>Resolved</span></span></div>'
+  +(dk.map(function(d){var o=dm[d];return'<div class="dbr"><span>'+e(d)+'</span><div class="dbar">'+seg(o.O,"#4f46e5")+seg(o.V,"#b91c1c")+seg(o.R,"#51920A")+'</div><b>'+o.t+'</b></div>'}).join("")||'<div style="color:var(--mut);margin-top:10px">No findings in this view.</div>')+'</div>'
+  +'<div class="dc"><div class="dt"><span>Risk Distribution</span></div><div class="drisk"><div class="dring" style="background:conic-gradient(#b91c1c 0 '+hp+'deg,#e0a800 '+hp+'deg '+mp+'deg,#51920A '+mp+'deg 360deg)"><span>'+T+'</span></div>'
+  +'<div class="dleg" style="flex-direction:column;gap:8px"><span><i style="background:#b91c1c"></i>High: '+ra.High+' ('+pc(ra.High)+')</span><span><i style="background:#e0a800"></i>Medium: '+ra.Medium+' ('+pc(ra.Medium)+')</span><span><i style="background:#51920A"></i>Low: '+ra.Low+' ('+pc(ra.Low)+')</span></div></div></div></div>';
+ return h}
+function twoCol(){
+ var db=document.querySelector("#dr .db");if(!db)return;
+ var cards=[].slice.call(db.children).filter(function(c){return c.classList&&c.classList.contains("sec-card")});if(cards.length<3)return;
+ var act=/Monthly|Head of IAD Comments|HOD IT Comments|IAD Notes|Supporting Evidence|Comments$/;
+ var wrap=document.createElement("div"),A=document.createElement("div"),B=document.createElement("div");wrap.className="dgrid";A.className=B.className="dcol";
+ cards.forEach(function(c){var t=((c.querySelector(".sec-title span")||{}).textContent||"");var isAct=act.test(t);((isAdminRole()?(!isAct&&!/Audit Trail/.test(t)):isAct)?A:B).appendChild(c)});
+ wrap.appendChild(A);wrap.appendChild(B);db.appendChild(wrap)}
+window.addEventListener("load",function(){var d=document.getElementById("dr");if(d)new MutationObserver(function(){if(d.querySelector(".db")&&!d.querySelector(".dgrid"))twoCol()}).observe(d,{childList:true})});
 function ovLabel(){var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];return OVY?(OVM?MN[+OVM-1]+" ":"")+OVY:(OVM?MN[+OVM-1]+" (all years)":"All Years")}
 function ovCtl(){
  var el=g("ovCtl");if(!el){el=document.createElement("div");el.id="ovCtl";g("kp").insertAdjacentElement("beforebegin",el)}
@@ -2143,7 +2196,7 @@ function rd(){
    ["Closure rate",(V().length?Math.round(c("Closed")/V().length*100):0)+"%",false]
  ];
  if(!isUserRole())K=K.filter(function(k){return k[0]!=="Closure rate"});
- g("kp").innerHTML=K.map(function(k){return'<div class="k'+(k[2]?" active-stat":"")+'"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>'}).join("");
+ g("kp").className="dash";g("kp").innerHTML=dashHtml();
 
  if(isPrivilegedViewer()){
   rep();
