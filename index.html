@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.phb.com.my; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://*.api.powerplatform.com; frame-src https://login.microsoftonline.com https://*.sharepoint.com https://onedrive.live.com https://1drv.ms https://*.officeapps.live.com https://*.office.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
@@ -14,18 +14,18 @@
 :root {
   --bg: #f7f9fb;
   --card: #ffffff;
-  --tx: #172f4b;
-  --mut: #52647a;
-  --bd: #dce3ea;
+  --tx: #113756;
+  --mut: #4D6475;
+  --bd: #DCE7E1;
   --soft: #f1f5f9;
-  --g1: #51920A;       /* PHB Corporate Green */
-  --g4: #3b6b07;       /* PHB Deep Green */
-  --g3: #eef6e6;       /* Subtle Green Tint */
-  --navy: #172F4B;     /* PHB Corporate Navy */
-  --navy-deep: #0e1e31;
+  --g1: #1B8754;       /* PHB Corporate Green */
+  --g4: #0E4D37;       /* PHB Deep Green */
+  --g3: #E8F5EE;       /* Subtle Green Tint */
+  --navy: #113756;     /* PHB Corporate Navy */
+  --navy-deep: #0A2540;
   --danger: #b91c1c;
-  --sh: 0 2px 10px rgba(23, 47, 75, 0.05);
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --sh: 0 2px 10px rgba(17, 55, 86, 0.05);
+  --mono: Barlow, "Segoe UI", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -61,7 +61,7 @@ body.auth .pubo { display: none !important; }
   border-radius: 18px;
   padding: 36px;
   width: min(460px, 100%);
-  box-shadow: 0 20px 48px rgba(14, 30, 49, 0.28);
+  box-shadow: 0 20px 48px rgba(10, 37, 64, 0.28);
   border: 1px solid var(--bd);
 }
 .lc h2 { font-size: 25px; font-weight: 800; color: var(--navy); margin: 0; }
@@ -195,7 +195,7 @@ section { scroll-margin-top: 86px; }
   padding: 30px 34px;
   color: #fff;
   background: linear-gradient(110deg, var(--navy) 0%, var(--navy-deep) 68%, var(--g4) 100%);
-  box-shadow: 0 10px 26px rgba(23, 47, 75, 0.14);
+  box-shadow: 0 10px 26px rgba(17, 55, 86, 0.14);
   margin-bottom: 24px;
 }
 .bt1 {
@@ -210,7 +210,7 @@ section { scroll-margin-top: 86px; }
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #b7e485;
+  color: #9BE7C4;
   margin-bottom: 6px;
 }
 .banner h1 {
@@ -220,7 +220,7 @@ section { scroll-margin-top: 86px; }
   letter-spacing: -0.02em;
   line-height: 1.12;
 }
-.banner h1 em { font-style: normal; color: #b7e485; }
+.banner h1 em { font-style: normal; color: #9BE7C4; }
 .chp {
   padding: 11px 20px;
   border-radius: 10px;
@@ -368,9 +368,9 @@ tr.r:hover { background: var(--soft); }
   font-weight: 700;
   white-space: nowrap;
 }
-.s-Open { background: #e0e7ff; color: #1e3a8a; }
-.s-In-Progress { background: #e0f2fe; color: #075985; }
-.s-Extended { background: #ede9fe; color: #5b21b6; }
+.s-Open { background: #E3ECF5; color: #113756; }
+.s-In-Progress { background: #DDF3E8; color: #0E4D37; }
+.s-Extended { background: #EAEFF4; color: #3B536B; }
 .s-Overdue { background: #fee2e2; color: #b91c1c; }
 .s-Closed { background: var(--g3); color: var(--g4); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
@@ -390,17 +390,17 @@ tr.r:hover { background: var(--soft); }
 .stg-draft {
   background: var(--g3);
   color: var(--g4);
-  border: 1px solid #c5e0a8;
+  border: 1px solid #BFE3CF;
 }
 .stg-iad-check {
   background: var(--navy);
-  color: #b7e485;
+  color: #9BE7C4;
   border: 1px solid var(--navy-deep);
 }
 .stg-hod-approval {
   background: var(--g4);
   color: #ffffff;
-  border: 1px solid #2b4e05;
+  border: 1px solid #0E4D37;
 }
 .stg-issued {
   background: var(--g1);
@@ -418,7 +418,7 @@ tr.r:hover { background: var(--soft); }
 .ov {
   position: fixed;
   inset: 0;
-  background: rgba(14, 30, 49, 0.58);
+  background: rgba(10, 37, 64, 0.58);
   backdrop-filter: blur(2px);
   display: none;
   z-index: 40;
@@ -430,7 +430,7 @@ tr.r:hover { background: var(--soft); }
   max-height: 90vh;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(14, 30, 49, 0.35);
+  box-shadow: 0 24px 60px rgba(10, 37, 64, 0.35);
   background: var(--card);
   display: flex;
   flex-direction: column;
@@ -601,7 +601,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   z-index: 50;
   display: none;
   place-items: center;
-  background: rgba(14, 30, 49, 0.58);
+  background: rgba(10, 37, 64, 0.58);
   backdrop-filter: blur(2px);
   padding: 16px;
 }
@@ -614,7 +614,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   max-height: 92vh;
   overflow-y: auto;
   border: 1px solid var(--bd);
-  box-shadow: 0 24px 60px rgba(14, 30, 49, 0.35);
+  box-shadow: 0 24px 60px rgba(10, 37, 64, 0.35);
 }
 .drop { border: 2px dashed var(--bd); border-radius: 12px; padding: 18px; text-align: center; background: var(--soft); }
 
@@ -633,7 +633,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   display: none;
   z-index: 90;
   font-weight: 700;
-  box-shadow: 0 10px 25px rgba(14, 30, 49, 0.25);
+  box-shadow: 0 10px 25px rgba(10, 37, 64, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 #toast:before {
@@ -656,29 +656,29 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   .hb { grid-template-columns: 110px 1fr 30px; }
   .db { padding: 16px; }
 }
-#gbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;overflow:hidden;display:none;background:rgba(81,146,10,.15)}
-#gbar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#51920A,#0b2a4a);animation:gbar 1s infinite ease-in-out}
+#gbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;overflow:hidden;display:none;background:rgba(27,135,84,.15)}
+#gbar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#1B8754,#113756);animation:gbar 1s infinite ease-in-out}
 @keyframes gbar{0%{margin-left:-35%}100%{margin-left:100%}}
 .kc{display:flex;align-items:center;gap:16px;padding:16px 20px;border:2px solid;border-radius:14px;flex:1;min-width:200px;background:#fff}
-.kc small{display:block;font-weight:800;font-size:12px;letter-spacing:.04em;color:#0b2a4a}.kc b{font-size:34px;color:#0b2a4a}
-.kdon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}.kdon span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0e7fa8}
-.kt{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}.kt th{background:#0b2a4a;color:#fff;padding:8px 10px;font-size:12px;text-align:center;white-space:nowrap}.kt td{padding:7px 10px;text-align:center;border-bottom:1px solid #e5eaf0}.kt td:first-child{text-align:left;font-weight:600;white-space:nowrap}.kt tr.kb td{background:#e6f0fb;font-weight:800;color:#1d4ed8}.kt td.kx{font-weight:800;color:#1d4ed8;background:#f3f8fd}
-.ktile{background:#fff;border:1px solid #e5eaf0;border-radius:10px;padding:8px 6px;text-align:center;min-width:64px}.ktile b{display:block;font-size:12px;color:#0b2a4a}.ktile span{font-weight:800;font-size:15px}
+.kc small{display:block;font-weight:800;font-size:12px;letter-spacing:.04em;color:#113756}.kc b{font-size:34px;color:#113756}
+.kdon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}.kdon span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;color:#3DBE86}
+.kt{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}.kt th{background:#113756;color:#fff;padding:8px 10px;font-size:12px;text-align:center;white-space:nowrap}.kt td{padding:7px 10px;text-align:center;border-bottom:1px solid #e5eaf0}.kt td:first-child{text-align:left;font-weight:600;white-space:nowrap}.kt tr.kb td{background:#e6f0fb;font-weight:800;color:#113756}.kt td.kx{font-weight:800;color:#113756;background:#f3f8fd}
+.ktile{background:#fff;border:1px solid #e5eaf0;border-radius:10px;padding:8px 6px;text-align:center;min-width:64px}.ktile b{display:block;font-size:12px;color:#113756}.ktile span{font-weight:800;font-size:15px}
 body:not(.pg-rep) #s4{display:none!important}
 body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 #s2 .tw table{font-size:13px}#s2 td .t,#s2 td .cl{font-size:13px}#s2 td .id{font-size:11px}#s2 th{font-size:11px}
 .ms.in{padding:0;position:relative}.ms summary{cursor:pointer;list-style:none;padding:10px 12px}.ms summary::-webkit-details-marker{display:none}
 .ms-p{position:absolute;z-index:50;left:0;right:0;top:100%;background:#fff;border:1px solid var(--bd);border-radius:10px;max-height:240px;overflow:auto;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .ms-p label{display:flex;gap:8px;align-items:center;padding:5px 8px;font-size:13px;cursor:pointer}.ms-p label:hover{background:var(--soft)}
-.sec-card{border-left:4px solid #51920A;border-radius:14px;box-shadow:0 2px 10px rgba(23,47,75,.06)}
+.sec-card{border-left:4px solid #1B8754;border-radius:14px;box-shadow:0 2px 10px rgba(17,55,86,.06)}
 .sec-title{font-size:16px}
-#kp .k{border-top:4px solid #51920A}#kp .k:nth-child(2){border-top-color:#4f46e5}#kp .k:nth-child(3){border-top-color:#b91c1c}#kp .k:nth-child(5){border-top-color:#0e7fa8}
+#kp .k{border-top:4px solid #1B8754}#kp .k:nth-child(2){border-top-color:#113756}#kp .k:nth-child(3){border-top-color:#b91c1c}#kp .k:nth-child(5){border-top-color:#3DBE86}
 .dash{display:grid;gap:16px}
 .dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.dc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(23,47,75,.05)}
+.dc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(17,55,86,.05)}
 .dc.red{background:#fdf0f0;border-color:#efc2c2}
 .dt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy)}
-.dp{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef4e6;color:#2b4e05;border:1px solid #c9dfb1;white-space:nowrap}
+.dp{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#E8F5EE;color:#0E4D37;border:1px solid #BFE3CF;white-space:nowrap}
 .dc.red .dp{background:#fbe0e0;color:#8f1d1d;border-color:#efb0b0}
 .dn{font-size:34px;font-weight:800;color:var(--navy);margin:8px 0 6px}
 .ds{font-size:12.5px;color:var(--mut);border-top:1px solid var(--bd);padding-top:8px}
@@ -706,8 +706,58 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 .ferr-box{background:#fdf0f0;border:1px solid #efc2c2;color:#8f1d1d;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px}
 .ferr-box ul{margin:6px 0 0 18px;padding:0}
 #gspin{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:10px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:10px 18px;border-radius:99px}
-.spn{width:16px;height:16px;border:3px solid rgba(255,255,255,.3);border-top-color:#b7e485;border-radius:50%;animation:spn .8s linear infinite}
+.spn{width:16px;height:16px;border:3px solid rgba(255,255,255,.3);border-top-color:#9BE7C4;border-radius:50%;animation:spn .8s linear infinite}
 @keyframes spn{to{transform:rotate(360deg)}}
+
+/* ===== v2: PHB look, card layout like the mockup ===== */
+.id,.k b,.dn,.kc b{font-variant-numeric:tabular-nums}
+.dr{background:var(--bg)}
+.dh{background:#fff!important;color:var(--tx)!important;border-bottom:1px solid var(--bd);padding:20px 28px 16px;align-items:flex-start;flex-wrap:wrap}
+.dh-main{flex:1 1 320px;min-width:0}
+.dh-t{font-size:24px;font-weight:800;line-height:1.2;color:var(--navy)}
+.dh-s{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dh .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.dh .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.dh .stg-pill{margin-left:0;box-shadow:none}
+.lockchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)}
+.dh-side{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:flex-end}
+.dh-kv small{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
+.dh-kv b{font-size:14px;color:var(--navy);white-space:nowrap}
+.dh .btn{background:#fff;color:var(--navy);border:1px solid var(--bd)}
+.dh .btn:hover{border-color:var(--g1);color:var(--g1)}
+.dh .dh-x{padding:8px 10px}
+.db{padding:22px 28px;background:var(--bg)}
+.notice-ok{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:11px 16px;border-radius:10px;background:var(--g3);border:1px solid #BFE3CF;color:var(--g4);font-weight:600;font-size:14px}
+.sec-card{background:#fff;border:1px solid var(--bd)!important;border-left:1px solid var(--bd)!important;border-radius:14px!important;padding:22px 24px;margin-bottom:18px}
+.sec-title{font-size:17px!important;font-weight:800;color:var(--navy);border-bottom:0!important;padding-bottom:0!important;margin:0 0 16px!important}
+.sec-title .cnt{font-size:12.5px;font-weight:600;color:var(--mut)}
+.sec-card h4{margin:0;padding:14px 0 6px;border-top:1px solid var(--bd);font-size:14px;font-weight:700;color:var(--navy)}
+.sec-card > h4:first-of-type,.sec-card .h4-first,.sec-card .sec-title + h4{border-top:0;padding-top:0}
+.sec-card h4 small{font-weight:500;color:var(--mut);font-size:12px}
+.sec-card .box{background:transparent;border:0;border-radius:0;padding:0 0 4px;font-size:14.5px;line-height:1.55;color:var(--tx)}
+.g-meta{display:grid!important;grid-template-columns:1fr 1fr;gap:18px 32px}
+.f{background:transparent!important;border:0!important;padding:0!important;min-width:0!important}
+.f small{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:500!important;color:var(--mut)}
+.f b{font-size:14.5px;font-weight:700;color:var(--navy)}
+.tl{border-left:1px solid var(--bd)!important;margin-left:5px!important;padding-left:22px!important}
+.tl > div:before{left:-28px!important;top:5px!important;width:11px!important;height:11px!important;border-radius:50%!important;background:var(--navy)!important}
+.tl > div:last-child:before{background:#fff!important;border:2px solid #9AA9B6;box-sizing:border-box}
+.tl-h{font-size:14px;color:var(--navy)}.tl-d{font-size:12.5px;color:var(--mut)}
+.tl-m{white-space:pre-wrap;font-size:14px;margin:2px 0 3px;color:var(--tx)}
+.tl-t{font-size:11.5px;font-weight:600;color:var(--mut)}
+.att{background:#fff;border-radius:10px}
+.dfoot{background:#fff}
+.dc{border:1px solid var(--bd);border-radius:14px!important;padding:18px 20px}
+.dc .dt{font-size:14px;color:var(--navy)}
+.dp{background:var(--g3);color:var(--g4);border-color:#BFE3CF}
+.dc.red .dp{background:#fbe0e0;color:#8f1d1d;border-color:#efb0b0}
+#kp .k{border-top:4px solid var(--g1)}
+#kp .k:nth-child(2){border-top-color:var(--navy)}
+#kp .k:nth-child(5){border-top-color:#3DBE86}
+.s-Open{background:#E3ECF5;color:#113756}
+.s-In-Progress{background:#DDF3E8;color:#0E4D37}
+.s-Closed{background:#DDF3E8;color:#0E4D37}
+@media(max-width:900px){.g-meta{grid-template-columns:1fr}.dh-side{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1186,6 +1236,8 @@ function normDue(v){v=String(v==null?"":v).trim();if(!v)return"";var m;
  if(/^\d{5}$/.test(v))return new Date(Date.UTC(1899,11,30)+Number(v)*864e5).toISOString().slice(0,10);
  return""}
 function fmtDue(r){var m=String(r.due||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:(r.dl||"-")}
+function fmtDueLong(r){var m=String(r.due||"").match(/^(\d{4})-(\d{2})-(\d{2})/),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return m?(+m[3])+" "+M[+m[2]-1]+" "+m[1]:(r.dl||"-")}
+function viewHistory(){var t=g("secTrail");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})}
 function yrOf(r){var m=String(r.due||"").match(/^(\d{4})/);return m?m[1]:""}
 function raisedYr(r){var m=String(r.id||"").match(/^AUD-(\d{4})/)||String(r.dl||"").match(/(20\d\d)/)||String(r.due||"").match(/^(\d{4})/);return m?+m[1]:0}
 function closedYr(r){var y=0;(r.lg||[]).forEach(function(l){if(l&&/Closed/.test(String(l.s||""))){var m=String(l.d||"").match(/(20\d\d)/);if(m)y=+m[1]}});return y}
@@ -1235,7 +1287,7 @@ function stageBadgeHtml(r){
 
 function deptList(sel){
  var l=DEPTS.slice();
- D.forEach(function(r){depsOf(r).forEach(function(x){if(l.indexOf(x)<0)l.push(x)})});
+ (isPrivilegedViewer()?D:VA()).forEach(function(r){depsOf(r).forEach(function(x){if(l.indexOf(x)<0)l.push(x)})});
  String(sel||"").split(/\s*;\s*/).forEach(function(x){if(x&&x!=="-"&&l.indexOf(x)<0)l.push(x)});
  return l;
 }
@@ -1724,14 +1776,18 @@ function deptMatches1(findingDept,userDept){
  return a.indexOf(b)>=0||b.indexOf(a)>=0;
 }
 
+/* A finding is released to its owner only after IAD has approved it and issued it to the department.
+   Older imported findings that were already Closed stay visible. */
+function isReleasedToOwner(r){
+ return r.rv==="Issued To Department"||r.rv==="Approved"||!!r.ap||(r.st==="Closed"&&!!r.hist);
+}
 function vis(r){
  if(!U)return false;
  if(isAdminRole()||isHodIadRole())return true;
+ if(!isReleasedToOwner(r))return false;
  if(isHodItRole()){
   return deptMatches(r.dep,"Information Technology Department")||deptMatches(r.dep,U.dep);
  }
- var issued=isIssuedToDept(r);
- if(!issued)return false;
  return!!myScope(r);
 }
 var OVY="",OVM="";
@@ -1749,19 +1805,21 @@ function dashHtml(){
  var card=function(cls,t,pill,n,sub){return'<div class="dc'+cls+'"><div class="dt"><span>'+t+'</span><span class="dp">'+pill+'</span></div><div class="dn">'+n+'</div><div class="ds">'+sub+'</div></div>'};
  var h='<div class="dcards">'
   +card("","Total Audit Findings","All findings",T,"Outstanding "+O.length+" · Resolved "+RS.length)
-  +card("","Open Issues","Active Attention",'<span style="color:#1d4ed8">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
+  +card("","Open Issues","Active Attention",'<span style="color:#113756">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
   +card(" red","Overdue Findings",OV.length?"Requires Immediate Action":"On Track",'<span style="color:#b91c1c">'+OV.length+'</span>',"Past due date · action required")
-  +card("","Resolved &amp; Closed","Approved &amp; Closed",'<span style="color:#15803d">'+RS.length+'</span>',"Closed findings in view");
- if(isUserRole())h+='<div class="dc"><div class="dt"><span>Closure Rate</span></div><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="dring sm" style="background:conic-gradient(#51920A '+(pct*3.6)+'deg,#dfe8d3 0)"><span>'+pct+'%</span></div><div class="ds" style="border:0;padding:0">'+RS.length+' of '+T+' resolved</div></div></div>';
+  +card("","Resolved &amp; Closed","Approved &amp; Closed",'<span style="color:#1B8754">'+RS.length+'</span>',"Closed findings in view");
+ if(isUserRole())h+='<div class="dc"><div class="dt"><span>Closure Rate</span></div><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="dring sm" style="background:conic-gradient(#1B8754 '+(pct*3.6)+'deg,#D5EBDD 0)"><span>'+pct+'%</span></div><div class="ds" style="border:0;padding:0">'+RS.length+' of '+T+' resolved</div></div></div>';
  h+='</div>';
  return h}
 function twoCol(){
  var db=document.querySelector("#dr .db");if(!db)return;
  var cards=[].slice.call(db.children).filter(function(c){return c.classList&&c.classList.contains("sec-card")});if(cards.length<3)return;
- var act=/Monthly|Head of IAD Comments|HOD IT Comments|IAD Notes|Supporting Evidence|Comments$/;
+ var left=/Finding Information/;
  var wrap=document.createElement("div"),A=document.createElement("div"),B=document.createElement("div");wrap.className="dgrid";A.className=B.className="dcol";
- cards.forEach(function(c){var t=((c.querySelector(".sec-title span")||{}).textContent||"");var isAct=act.test(t);((isAdminRole()?(!isAct&&!/Audit Trail/.test(t)):isAct)?A:B).appendChild(c)});
- wrap.appendChild(A);wrap.appendChild(B);db.appendChild(wrap)}
+ cards.forEach(function(c){var t=((c.querySelector(".sec-title span")||{}).textContent||"");(left.test(t)?A:B).appendChild(c)});
+ wrap.appendChild(A);wrap.appendChild(B);db.appendChild(wrap);
+ /* number the sections in the order they appear: left column top to bottom, then right column */
+ var n=1;[A,B].forEach(function(col){[].slice.call(col.querySelectorAll(".sec-title > span:first-child")).forEach(function(sp){sp.textContent=(n++)+". "+sp.textContent.replace(/^\d+\.\s*/,"")})})}
 window.addEventListener("load",function(){var am=document.getElementById("addM");if(am)am.addEventListener("input",function(ev){var t=ev.target;if(t&&t.classList)t.classList.remove("err")});var d=document.getElementById("dr");if(d)new MutationObserver(function(){if(d.querySelector(".db")&&!d.querySelector(".dgrid"))twoCol()}).observe(d,{childList:true})});
 function ovLabel(){var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];return OVY?(OVM?MN[+OVM-1]+" ":"")+OVY:(OVM?MN[+OVM-1]+" (all years)":"All Years")}
 function ovCtl(){
@@ -2066,7 +2124,7 @@ var D=[];function sv(){}function g(i){return document.getElementById(i)}
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function sc(s){return"s-"+s.replace(" ","-")}
 function pill(s){s=String(s==null?"":s);return'<span class="pill '+e(sc(s))+'">'+e(displayStatus(s))+'</span>'}
-function rk(l,i){var h=l==="High"||i==="High",m=l==="Medium"||i==="Medium";return'<span class="dot" style="background:'+(h?"#b91c1c":m?"#d97706":"#51920A")+'"></span>'+l[0]+" / "+i[0]}
+function rk(l,i){var h=l==="High"||i==="High",m=l==="Medium"||i==="Medium";return'<span class="dot" style="background:'+(h?"#b91c1c":m?"#d97706":"#1B8754")+'"></span>'+l[0]+" / "+i[0]}
 function toast(m){var t=g("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},Math.max(2800,String(m).length*75))}
 function show(i){g(i).classList.add("show")}function hide(i){g(i).classList.remove("show")}
 
@@ -2092,7 +2150,7 @@ function kpi(){
  var inD=function(L,d){return L.filter(function(r){return depsOf(r).indexOf(d)>=0})};
  var T=all.length,Out=f(all,"Outstanding").length,Ov=f(all,"Overdue").length,Rs=f(all,"Closed").length;
  var pc=function(c,t){return t?Math.round(c/t*100):0},rate=pc(Rs,T);
- var col=function(v){return v>=80?"#15803d":v>=50?"#b45309":"#b91c1c"};
+ var col=function(v){return v>=80?"#1B8754":v>=50?"#b45309":"#b91c1c"};
  var sub=[];
  if(PER==="year"){for(var q=0;q<12;q++)(function(q){sub.push(["Due in "+mn[q]+" "+R.label,A.filter(function(r){return+r.due.slice(5,7)-1===q})])})(q)}
  else if(PER==="all"){var yy={};A.forEach(function(r){yy[r.due.slice(0,4)]=1});Object.keys(yy).sort().forEach(function(y){sub.push(["Due in "+y,A.filter(function(r){return r.due.slice(0,4)===y})])})}
@@ -2102,7 +2160,7 @@ function kpi(){
  sub.forEach(function(x){rows.push(x)});
  rows.push(["Total issues",all,"kb"],["Outstanding (Open + In Progress + Extended)",f(all,"Outstanding")],["Overdue",f(all,"Overdue")],["Resolved",f(all,"Closed")]);
  var per=[["month","Current Month"],["quarter","Current Quarter"],["year","Current Year"],["all","All Years"]];
- var card=function(c,l,v,x){return'<div class="kc" style="border-color:'+c+'"><div><small>'+l+'</small><b style="color:'+(x||"#0b2a4a")+'">'+v+'</b></div></div>'};
+ var card=function(c,l,v,x){return'<div class="kc" style="border-color:'+c+'"><div><small>'+l+'</small><b style="color:'+(x||"#113756")+'">'+v+'</b></div></div>'};
  el.innerHTML='<h3 style="margin:0 0 4px;font-size:20px;color:var(--navy);font-weight:800;text-align:center">Governance KPI - AR Closure Tracker as of '+mon+'</h3>'
   +'<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:12px">Period: <b>'+e(R.label)+'</b> · based on Due Date'+(B.length?' · includes '+B.length+' brought forward':'')+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:14px">'
@@ -2110,9 +2168,9 @@ function kpi(){
   +'<select class="in" style="max-width:140px;flex:none"'+(RY===""?" disabled":"")+' onchange="RM=this.value;rep()"><option value="">All months</option>'+mn.map(function(m,i){return'<option value="'+(i+1)+'"'+(String(i+1)===String(RM)?" selected":"")+'>'+m+'</option>'}).join("")+'</select>'
   +'<button type="button" class="btn" onclick="reload()">Refresh</button><button type="button" class="btn" onclick="repExcel()">Download Excel</button><button type="button" class="btn" onclick="repPdf()">Download PDF</button></div>'
   +'<div style="display:flex;gap:14px;flex-wrap:wrap">'
-  +card("#51920A","TOTAL FINDINGS",T)+card("#4f46e5","OUTSTANDING",Out,"#4f46e5")+card("#b91c1c","OVERDUE",Ov,"#b91c1c")+card("#15803d","RESOLVED",Rs,"#15803d")
-  +'<div class="kc" style="border-color:#0e7fa8"><div class="kdon" style="background:conic-gradient(#0e7fa8 '+(rate*3.6)+'deg,#dbeafe 0)"><span>'+rate+'%</span></div><div><small>CLOSURE RATE</small><b style="color:#0e7fa8">'+rate+'%</b></div></div></div>'
-  +'<div style="margin-top:14px;font-weight:800;font-size:12px;color:#0b2a4a;letter-spacing:.04em">CLOSURE RATE BY DEPARTMENT ('+e(R.label)+')</div>'
+  +card("#1B8754","TOTAL FINDINGS",T)+card("#113756","OUTSTANDING",Out,"#113756")+card("#b91c1c","OVERDUE",Ov,"#b91c1c")+card("#1B8754","RESOLVED",Rs,"#1B8754")
+  +'<div class="kc" style="border-color:#3DBE86"><div class="kdon" style="background:conic-gradient(#3DBE86 '+(rate*3.6)+'deg,#dbeafe 0)"><span>'+rate+'%</span></div><div><small>CLOSURE RATE</small><b style="color:#3DBE86">'+rate+'%</b></div></div></div>'
+  +'<div style="margin-top:14px;font-weight:800;font-size:12px;color:#113756;letter-spacing:.04em">CLOSURE RATE BY DEPARTMENT ('+e(R.label)+')</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(ks.map(function(k){var L=inD(all,k),v=pc(f(L,"Closed").length,L.length);return'<div class="ktile" title="'+e(k)+'"><b>'+e(ab[k])+'</b><span style="color:'+col(v)+'">'+v+'%</span></div>'}).join("")||'<span style="color:var(--mut)">No findings with a due date in this period.</span>')+'</div>'
   +(ks.length?'<table class="kt"><thead><tr><th style="text-align:left">ISSUE SUMMARY</th>'+ks.map(function(k){return'<th title="'+e(k)+'">'+e(ab[k])+'</th>'}).join("")+'<th>TOTAL</th></tr></thead><tbody>'
   +rows.map(function(x){return'<tr class="'+(x[2]||"")+'"><td>'+e(x[0])+'</td>'+ks.map(function(k){return'<td>'+inD(x[1],k).length+'</td>'}).join("")+'<td class="kx">'+x[1].length+'</td></tr>'}).join("")
@@ -2137,9 +2195,9 @@ function rep(){
  });
 
  var stMeta=[
-  {k:"Outstanding",lbl:"Outstanding",col:"#4f46e5"},
+  {k:"Outstanding",lbl:"Outstanding",col:"#113756"},
   {k:"Overdue",lbl:"Overdue",col:"#b91c1c"},
-  {k:"Closed",lbl:"Resolved",col:"#51920A"}
+  {k:"Closed",lbl:"Resolved",col:"#1B8754"}
  ];
  var maxSt=Math.max(1,Math.max.apply(null,stMeta.map(function(m){return scnt[m.k]||0})));
  if(g("statusBarCard")){
@@ -2177,7 +2235,7 @@ function rep(){
 
  var ks=Object.keys(dm).sort(function(a,b){return dm[b].t-dm[a].t});
  var maxDept=Math.max(1,ks.length?dm[ks[0]].t:1);
- var segColors={Outstanding:"#4f46e5",Overdue:"#b91c1c",Closed:"#51920A"};
+ var segColors={Outstanding:"#113756",Overdue:"#b91c1c",Closed:"#1B8754"};
  g("rp").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">'
   +'<div><h3 style="margin:0 0 4px;font-size:18px;color:var(--navy);font-weight:800">Department Findings Breakdown</h3>'
   +'<p style="margin:0;color:var(--mut);font-size:14px">Stacked bar comparison by status across all departments.</p></div>'
@@ -2314,14 +2372,14 @@ function dr(){
 
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
  var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]).reverse();
- var LH=function(a,em){return'<div class="tl">'+(a.length?a.map(function(l){return'<div><b>'+e(l.m||"Update")+'</b> <span style="color:var(--mut);font-size:13px">'+e(l.s||"")+'</span><div style="white-space:pre-wrap;margin:2px 0">'+e(l.n||"")+'</div><small style="color:var(--mut)">'+e(l.a||"-")+' · '+e(l.d||"-")+'</small></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
+ var LH=function(a,em){return'<div class="tl">'+(a.length?a.map(function(l){return'<div><div class="tl-h"><b>'+e(l.a||"-")+'</b><span class="tl-d"> · '+e(l.d||"-")+'</span></div><div class="tl-m">'+e(l.n||"")+'</div><div class="tl-t">'+e(l.m||"Update")+(l.s?' · '+e(l.s):'')+'</div></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
 
  var hasExt=(r.ex||0)>0;
  var secNum=1;
  var html='';
 
  if(locked){
-  html+='<div class="box" style="margin-bottom:16px;background:var(--g3);border-color:#c5e0a8;color:var(--g4);font-weight:700">This finding is Resolved (Closed) and locked.</div>';
+  html+='<div class="notice-ok">'+SVG.check+' This finding is Resolved (Closed) and locked.</div>';
  }
 
  var depField=canEditSec1
@@ -2346,7 +2404,7 @@ function dr(){
 
  var dueField=canEditSec1
   ?'<input class="in in-fit" id="ed_due" type="date" value="'+e(r.due||"")+'" onchange="fitInputs()">'
-  :'<b>'+e(r.due||"-")+'</b>';
+  :'<b>'+e(fmtDueLong(r))+'</b>';
 
  var stOpts=["Open","In Progress","Extended","Overdue","Closed"];
  var stField=canEditSec1
@@ -2383,7 +2441,7 @@ function dr(){
  }
 
  html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Finding Overview &amp; Status</span><span>Risk: '+riskField+'</span></div>'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Finding Details</span>'+(canEditSec1?'<span>Risk: '+riskField+'</span>':'')+'</div>'
   +'<div class="g-meta">'
     +'<div class="f"><small>Department</small>'+depField+'</div>'
     +'<div class="f"><small>Responsible Party</small>'+ownField+'</div>'
@@ -2401,7 +2459,7 @@ function dr(){
  if(ad&&!locked){
   sec2Badge=issued
    ?'<span style="font-size:11.5px;font-weight:700;color:var(--mut);background:var(--soft);border:1px solid var(--bd);padding:2px 9px;border-radius:99px">Locked (Issued to Department)</span>'
-   :'<span style="font-size:11.5px;font-weight:700;color:var(--g4);background:var(--g3);border:1px solid #c5e0a8;padding:2px 9px;border-radius:99px">Editable before Issue</span>';
+   :'<span style="font-size:11.5px;font-weight:700;color:var(--g4);background:var(--g3);border:1px solid #BFE3CF;padding:2px 9px;border-radius:99px">Editable before Issue</span>';
  }
  var titleEditRow=canEditSec2
   ?'<h4 style="margin-top:0">Audit Title</h4><input class="in" id="ed_t" value="'+e(r.t)+'" style="margin-bottom:10px;font-weight:700">'
@@ -2424,46 +2482,44 @@ function dr(){
     return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canModifyAtt?'<button class="btn" type="button" title="Remove link" onclick="da('+i+')">'+SVG.close+'</button>':"")+'</div></div>';
   }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet (optional).</div>');
  html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Audit Issues &amp; Recommendations</span>'+sec2Badge+'</div>'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Finding Information</span>'+sec2Badge+'</div>'
   +titleEditRow
-  +'<h4 style="margin-top:'+(canEditSec2?"6px":"0")+'">Details of Open Issues &amp; Risk</h4>'+issBody
+  +'<h4 style="margin-top:'+(canEditSec2?"6px":"0")+'">Description &amp; Issue</h4>'+issBody
   +'<h4>Recommendations Made</h4>'+recBody
   +'<h4>IAD Remarks</h4>'+rmBody
-  +(ad?'<h4>SharePoint Link (Evidence) · '+(r.at||[]).length+' link(s)</h4>'+evBody:'')
+  +'<h4>Supporting Evidence · '+(r.at||[]).length+' link(s)</h4>'+evBody
  +'</div>';
 
  var cmts=all.filter(isCmt),trail=all.filter(function(l){return!isCmt(l)}),cmtHtml='<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:10px"><b style="font-size:13px">Comments ('+cmts.length+')</b>'+LH(cmts,"No comments yet.")+'</div>';
  if(ad){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. IAD Notes &amp; Comment</span></div>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
    +'<div class="row" style="margin-top:0"><select class="in" id="inT" style="max-width:190px;flex:none"><option>Comment</option><option>Recommendation</option></select><input class="in" id="inX" placeholder="Enter note…"></div>'
   +cmtHtml+'</div>';
  }else if(hodIt&&!locked){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. HOD IT Comments</span></div>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
    +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
   +cmtHtml+'</div>';
  }else if(hod&&!locked){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Head of IAD Comments</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Saved to the audit trail</span></div>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
    +'<textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Type your comment here. It is saved to the audit trail when you Reject & Return to IAD Admin (required) or Approve &amp; Resolve (optional)."></textarea>'
   +cmtHtml+'</div>';
  }else if(usr&&!locked){
   html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Update</span><span style="font-size:12px;font-weight:600;color:var(--mut)">Optional attachment below</span></div>'
+   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
+   +'<h4 class="h4-first">Post an update <small>(optional attachment below)</small></h4>'
    +'<div class="row" style="margin-top:0"><select class="in" id="lm">'+monthOpts()+'</select><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div>'
    +'<div class="row"><textarea class="in" id="ln" rows="3" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
   +cmtHtml+'</div>';
  }else{
-  html+='<div class="sec-card"><div class="sec-title"><span>'+(secNum++)+'. Comments</span><span>'+cmts.length+' comment(s)</span></div>'+LH(cmts,"No comments yet.")+'</div>';
+  html+='<div class="sec-card"><div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'+LH(cmts,"No comments yet.")+'</div>';
  }
 
- if(!ad)html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Supporting Evidence (Optional SharePoint Link)</span><span>'+(r.at||[]).length+' link(s)</span></div>'
-  +evBody+'</div>';
-
+ 
  html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'
+  +'<div class="sec-title" id="secTrail"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'
   +LH(trail,"No audit trail events recorded yet.")
  +'</div>';
 
@@ -2474,7 +2530,7 @@ function dr(){
  }else if(hodIt){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Resolved and locked.":"HOD IT: add comments or approve to resolve & lock.")+'</span>');
  }else if(hod){
-  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Type your comment in section 3, then Reject & Return to IAD Admin or Approve & Resolve.":"Not yet issued to department. You can add comments.")+'</span>');
+  leftBtns.push('<span style="color:var(--mut);font-size:13px">'+(locked?"Approved and resolved (locked).":isPendingHodIad(r)?"Type your comment in the Discussion & Activity box, then Reject & Return to IAD Admin or Approve & Resolve.":"Not yet issued to department. You can add comments.")+'</span>');
  }else if(locked){
   leftBtns.push('<span style="color:var(--mut);font-size:13px">Ticket is Resolved (Closed).</span>');
  }
@@ -2492,7 +2548,12 @@ function dr(){
          +'</div>';
 
  var stg=isPrivilegedViewer()?stageBadgeHtml(r):"";
- g("dr").innerHTML='<div class="dh"><div><small style="opacity:.85;font-family:var(--mono)">'+e(r.id)+' · '+e(r.cy)+'</small><div style="font-weight:800;font-size:20px;margin:2px 0 8px">'+e(r.t)+'</div>'+pill(r.st)+stg+'</div><div style="display:flex;gap:8px;align-self:flex-start"><button class="btn h" type="button" onclick="dlpdf()">'+SVG.dl+' PDF</button><button class="btn h" type="button" onclick="cl()">'+SVG.close+'</button></div></div>'
+ var lvl=riskLv(r),riskTxt='<span class="dot" style="background:'+(lvl==="High"?"#b91c1c":lvl==="Medium"?"#d97706":"#1B8754")+'"></span>'+lvl+' ('+String(r.lk||"-").charAt(0)+'/'+String(r.im||"-").charAt(0)+')';
+ g("dr").innerHTML='<div class="dh"><div class="dh-main"><div class="dh-t">'+e(r.id)+': '+e(r.t)+'</div><div class="dh-s">'+pill(r.st)+(locked?'<span class="lockchip"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked for Editing</span>':'')+stg+'</div></div>'
+  +'<div class="dh-side"><div class="dh-kv"><small>Risk</small><b>'+riskTxt+'</b></div><div class="dh-kv"><small>Audit Cycle</small><b>'+e(r.cy||"-")+'</b></div><div class="dh-kv"><small>Due Date</small><b>'+e(fmtDueLong(r))+'</b></div>'
+  +'<button class="btn" type="button" onclick="dlpdf()">'+SVG.dl+' Download PDF Report</button>'
+  +'<button class="btn" type="button" onclick="viewHistory()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg> View History</button>'
+  +'<button class="btn dh-x" type="button" title="Close" onclick="cl()">'+SVG.close+'</button></div></div>'
   +'<div class="db">'+html+'</div>'
   +'<div class="dfoot" id="dfootBar">'+foot+'</div>';
 
