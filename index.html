@@ -758,6 +758,29 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 .s-In-Progress{background:#DDF3E8;color:#0E4D37}
 .s-Closed{background:#DDF3E8;color:#0E4D37}
 @media(max-width:900px){.g-meta{grid-template-columns:1fr}.dh-side{justify-content:flex-start}}
+
+/* Targeted detail view polish, consistent across all roles */
+.dh{background:linear-gradient(108deg,#142e4b 0%,#0c233a 63%,#326900 100%)!important;color:#fff!important;border-bottom:0!important;padding:20px 26px!important;gap:16px!important}
+.dh-t{color:#fff!important;font-size:clamp(19px,2vw,25px)!important;overflow-wrap:anywhere}
+.dh .dh-kv small,.dh .dh-kv b,.dh .lockchip{color:#eef6f2!important}
+.dh .btn{background:rgba(255,255,255,.13)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+.dh .btn:hover{background:rgba(255,255,255,.23)!important}
+.dh .pill{background:#dfe9ff;color:#173c79}
+.dh .stg-pill{background:#3c8200;color:#fff;border-color:#3c8200}
+.dh-side{gap:9px!important;align-self:flex-start}
+.db{padding:20px 24px!important;scrollbar-gutter:stable}
+.sec-card{padding:20px 22px!important;margin-bottom:16px!important;border-radius:14px!important;overflow-wrap:anywhere}
+.sec-card .box{background:#f1f5f9!important;border:1px solid #dde5ed!important;border-radius:10px!important;padding:12px 14px!important;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65!important;max-height:360px;overflow-y:auto}
+.sec-card textarea{min-height:96px;resize:vertical;line-height:1.6}
+.sec-card .g-meta{gap:14px 22px!important}
+.sec-card .f{background:#f4f7fa!important;border:1px solid #e2e9ef!important;padding:12px 14px!important;border-radius:10px;overflow-wrap:anywhere}
+.sec-card .f b{overflow-wrap:anywhere}
+.sec-title{gap:12px;flex-wrap:wrap;border-bottom:1px solid #e3eaf0!important;padding-bottom:10px!important}
+.att{overflow-wrap:anywhere;flex-wrap:wrap;background:#f1f5f9!important}
+.att b{overflow-wrap:anywhere;word-break:break-word}
+.dfoot{gap:12px!important;padding:13px 22px!important}
+.dfoot .btn{min-height:42px}
+@media(max-width:800px){.dh{padding:16px!important}.db{padding:14px!important}.sec-card{padding:15px!important}.dgrid{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -992,7 +1015,7 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
       <input class="in" id="nLink" placeholder="Optional attachment: paste SharePoint link (https://...)">
     </div>
     <div class="row" style="margin-top:20px">
-      <button class="btn" onclick="hide('addM')">Cancel</button>
+      <button class="btn" onclick="closeFindingForm()">Save Draft & Close</button>
       <button class="btn p" onclick="add()">Save finding</button>
     </div>
   </div>
@@ -1729,7 +1752,7 @@ async function saveAdminInline(){
   return;
  }
 
- inlineEditing=false;
+ clearDetailDraft();inlineEditing=false;
  rd();dr();
  toast(changes.length?"Changes saved to SharePoint":"IAD note saved; notification handled by Power Automate");
 }
@@ -1972,6 +1995,21 @@ function fm(id){
  g("addT").textContent=id?"Edit audit finding":"Add audit finding";
  s("n0",id||"");s("n1",r.t);s("n2",r.cy);s("n3",r.dep);s("n4",r.own);s("n5",r.dl);s("n7",r.due);s("n8",r.st||"Open");s("n9",r.lk||"Medium");s("n10",r.im||"Medium");s("n6",r.iss);s("n11",r.rec);s("n12",r.rm);s("n13",r.oe);
  show("addM");
+ if(!id)restoreFindingFormDraft();
+}
+
+
+function closeFindingForm(){
+ if(!g("n0").value){var d={};["n1","n2","n3","n4","n5","n6","n7","n8","n9","n10","n11","n12","n13","nLink"].forEach(function(id){if(g(id))d[id]=g(id).value});
+ try{sessionStorage.setItem(draftKey("newfinding",""),JSON.stringify(d));toast("Finding draft saved in this browser tab.")}catch(err){toast("Draft could not be saved locally.")}}
+ hide("addM");
+}
+function restoreFindingFormDraft(){
+ try{var raw=sessionStorage.getItem(draftKey("newfinding",""));if(!raw)return;
+ var d=JSON.parse(raw);Object.keys(d).forEach(function(id){if(g(id))g(id).value=d[id]});
+ if(d.n3&&g("n3w"))g("n3w").innerHTML=msHtml("n3",d.n3);
+ toast("Unsaved finding draft restored.")
+ }catch(err){console.warn("Finding draft unavailable",err)}
 }
 
 function addCheck(){
@@ -2030,6 +2068,7 @@ async function add(){
  if(r.st==="Closed")setQueueMode("resolved");
  else if(queueMode==="resolved")setQueueMode("active");
  if(g("fd"))g("fd").value="";
+ if(isNew)try{sessionStorage.removeItem(draftKey("newfinding",""))}catch(err){}
  hide("addM");
  rd();
  toast(isNew?"Finding saved to SharePoint":"Finding updated in SharePoint");
@@ -2338,8 +2377,29 @@ function rd(){
 }
 
 function cur_(){return D.find(function(r){return r.id===cur})}
-function op(id){cur=id;inlineEditing=false;dr();show("ov");}
-function cl(){hide("ov");cur=null;inlineEditing=false}
+function op(id){cur=id;inlineEditing=false;dr();show("ov");restoreDetailDraft();}
+/* Drafts are local to this browser tab and are not SharePoint submissions. */
+function draftKey(kind,id){return "iar_draft_"+kind+"_"+String((U&&U.email)||"guest").toLowerCase()+"_"+(id||"new")}
+function saveDetailDraft(){
+ if(!cur)return false;
+ var ids=["hodCommentInput","ln","lm","ls","lu","inX","inT","extDueInput","extReasonInput"];
+ var vals={};ids.forEach(function(id){var el=g(id);if(el&&el.value)vals[id]=el.value});
+ if(inlineEditing){["ed_dep","ed_own","ed_oe","ed_st","ed_cy","ed_dl","ed_due","ed_lk","ed_im","ed_t","ed_iss","ed_rec","ed_rm"].forEach(function(id){var el=g(id);if(el)vals[id]=el.value});vals._editing=true}
+ var k=draftKey("detail",cur);
+ try{if(Object.keys(vals).length){sessionStorage.setItem(k,JSON.stringify(vals));return true}else sessionStorage.removeItem(k)}catch(err){console.warn("Draft storage unavailable",err)}
+ return false;
+}
+function restoreDetailDraft(){
+ if(!cur)return;
+ try{var raw=sessionStorage.getItem(draftKey("detail",cur));if(!raw)return;
+ var vals=JSON.parse(raw);if(vals._editing&&canEditNow(cur_())&&!inlineEditing){inlineEditing=true;dr()}
+ Object.keys(vals).forEach(function(id){var el=g(id);if(el&&id!=="_editing")el.value=vals[id]});
+ var db=document.querySelector("#dr .db");if(db){var msg=document.createElement("div");msg.className="notice-ok";msg.textContent="Unsaved draft restored from this browser tab. Submit or save to record it in SharePoint.";db.prepend(msg)}
+ }catch(err){console.warn("Could not restore draft",err)}
+}
+function clearDetailDraft(){if(cur)try{sessionStorage.removeItem(draftKey("detail",cur))}catch(err){}}
+function cl(){var saved=saveDetailDraft();hide("ov");cur=null;inlineEditing=false;if(saved)toast("Draft saved in this browser tab (not submitted to SharePoint).")}
+
 
 function chronoLogs(arr){
  return(arr||[]).slice().sort(function(a,b){
@@ -2441,7 +2501,7 @@ function dr(){
  }
 
  html+='<div class="sec-card">'
-  +'<div class="sec-title"><span>'+(secNum++)+'. Finding Details</span>'+(canEditSec1?'<span>Risk: '+riskField+'</span>':'')+'</div>'
+  +'<div class="sec-title"><span>'+(secNum++)+'. Finding Details</span>'+'</div>'
   +'<div class="g-meta">'
     +'<div class="f"><small>Department</small>'+depField+'</div>'
     +'<div class="f"><small>Responsible Party</small>'+ownField+'</div>'
@@ -2450,7 +2510,8 @@ function dr(){
     +'<div class="f"><small>Deadline</small>'+dlField+'</div>'
     +'<div class="f"><small>Target Due Date</small>'+dueField+'</div>'
     +'<div class="f"><small>Finding Status</small>'+stField+'</div>'
-    +(hasExt?'<div class="f"><small>Extensions Used</small><b>'+r.ex+' / 3</b></div>':'')
+    +'<div class="f"><small>Risk (Likelihood / Impact)</small>'+riskField+'</div>'
+      +(hasExt?'<div class="f"><small>Extensions Used</small><b>'+r.ex+' / 3</b></div>':'')
   +'</div>'
   +extHtml
  +'</div>';
@@ -2550,7 +2611,7 @@ function dr(){
  var stg=isPrivilegedViewer()?stageBadgeHtml(r):"";
  var lvl=riskLv(r),riskTxt='<span class="dot" style="background:'+(lvl==="High"?"#b91c1c":lvl==="Medium"?"#d97706":"#1B8754")+'"></span>'+lvl+' ('+String(r.lk||"-").charAt(0)+'/'+String(r.im||"-").charAt(0)+')';
  g("dr").innerHTML='<div class="dh"><div class="dh-main"><div class="dh-t">'+e(r.id)+': '+e(r.t)+'</div><div class="dh-s">'+pill(r.st)+(locked?'<span class="lockchip"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked for Editing</span>':'')+stg+'</div></div>'
-  +'<div class="dh-side"><div class="dh-kv"><small>Risk</small><b>'+riskTxt+'</b></div><div class="dh-kv"><small>Audit Cycle</small><b>'+e(r.cy||"-")+'</b></div><div class="dh-kv"><small>Due Date</small><b>'+e(fmtDueLong(r))+'</b></div>'
+  +'<div class="dh-side"><div class="dh-kv"><small>Audit Cycle</small><b>'+e(r.cy||"-")+'</b></div><div class="dh-kv"><small>Due Date</small><b>'+e(fmtDueLong(r))+'</b></div>'
   +'<button class="btn" type="button" onclick="dlpdf()">'+SVG.dl+' Download PDF Report</button>'
   +'<button class="btn" type="button" onclick="viewHistory()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg> View History</button>'
   +'<button class="btn dh-x" type="button" title="Close" onclick="cl()">'+SVG.close+'</button></div></div>'
@@ -2564,7 +2625,7 @@ async function upd(m,notificationEvent="update",notificationDetails=""){
  var r=cur_();
  var ok=await spUpdate(r,notificationEvent,notificationDetails);
  if(!ok)return false;
- sv();rd();dr();toast(m);
+ clearDetailDraft();sv();rd();dr();toast(m);
  return true;
 }
 
