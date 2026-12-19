@@ -1639,7 +1639,7 @@ async function wf(a){
   inlineEditing=false;
   rd();dr();
   console.error("Workflow failed:",error);
-  toast("Power Automate workflow error: "+(error.message||error));
+  toast("Error: "+(error.message||error));
  }
 }
 
@@ -1683,7 +1683,7 @@ async function extendOverdue(){
 
  var ok=await spUpdate(r,"extension","Due date extended from "+oldDue+" to "+newDue+". Reason: "+reason);
  rd();dr();
- if(ok)toast("Extension "+r.ex+" of 3 saved. Email is managed by Power Automate.");
+ if(ok)toast("Extension "+r.ex+" of 3 saved");
 }
 
 function applyInlineDomToRecord(r,silent){
@@ -1763,7 +1763,7 @@ async function saveAdminInline(){
  }
  clearDetailDraft();inlineEditing=false;
  rd();dr();
- toast("Admin changes saved and added to the audit trail. Email is handled by Power Automate.");
+ toast("Admin changes saved and added to the audit trail");
 }
 
 async function lg(){
@@ -2001,7 +2001,7 @@ async function spDelete(r){
   return true;
  }catch(error){
   console.error("DELETE_AUDIT error:",error);
-  toast("Delete failed in Power Automate: "+(error.message||error));
+  toast("Delete failed "+(error.message||error));
   return false;
  }
 }
@@ -2563,7 +2563,7 @@ function dr(){
   +(r.at.map(function(a,i){
     var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
     var canRemoveLink=ad&&!locked||(usr&&!locked&&a.addedRole==="USER"&&String(a.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
-    return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove your link" onclick="da('+i+')">'+SVG.close+'</button>':(usr?'<span class="lockchip" title="Admin or existing evidence cannot be removed">Locked evidence</span>':''))+'</div></div>';
+    return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove your link" onclick="da('+i+')">'+SVG.close+'</button>':(usr?'<span class="lockchip" title="Admin or existing evidence cannot be removed"></span>':''))+'</div></div>';
   }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet (optional).</div>');
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Finding Information</span>'+sec2Badge+'</div>'
@@ -2660,7 +2660,7 @@ async function da(i){
  if(!permitted){toast("This evidence is locked. Only IAD Admin can remove it.");return;}
  var old=r.at.slice();r.at.splice(i,1);
  var ok=await spUpdate(r,"evidence_removed","Evidence link removed by "+((U&&U.name)||"user"));
- if(!ok){r.at=old;toast("Removal not confirmed. Check Power Automate run history.");return;}
+ if(!ok){r.at=old;toast("Removal not confirmed");return;}
  rd();dr();toast("Evidence link removed.");
 }
 
