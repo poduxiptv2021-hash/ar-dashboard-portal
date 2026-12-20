@@ -816,6 +816,30 @@ h1,h2,h3,h4,.dh-t,.sec-title,.dn,.k b{font-family:"DIN BlackAlternate","DIN Alte
 .stg-issued{background:#DDF3E8!important;color:#0E4D37!important;border:1px solid #BFE3CF!important}
 .dh .stg-pill,.dh .pill{font-size:12.5px;padding:4px 12px}
 .dh .pill.s-Rejected{background:#FDECEC;color:#B42318}.dh .pill.s-Draft{background:#EEF2F6;color:#334155}.dh .pill.s-Overdue{background:#fee2e2;color:#b91c1c}.dh .pill.s-Closed{background:#DDF3E8;color:#0E4D37}.dh .pill.s-Open{background:#E3ECF5;color:#113756}
+
+/* ===== v4: PHB brand slide palette ===== */
+:root{--g1:#1C876A;--g4:#10594F;--g3:#E3F4EE;--navy:#113756}
+.dh,.banner{background:linear-gradient(100deg,#27A12B 0%,#0A8C8F 52%,#0B2E6B 100%)!important}
+.btn.p{background:var(--g1);border-color:var(--g1)}
+body{font-weight:500;letter-spacing:0}
+.sec-title,.dh-t,.dn,.dt,.k b{font-weight:700!important}
+.f b,.sec-card h4,.tl-h b{font-weight:600}
+.sec-title{font-size:16px!important}
+.s-Draft{background:#E9EEF3;color:#3F566B;border:1px dashed #829AAF}
+.s-Open{background:#DDF1EA;color:#10594F;border:1px solid #A9D9C8}
+.s-In-Progress{background:#D9F4F8;color:#006C79;border:1px solid #9BDDE6}
+.s-Extended,.s-Awaiting-Closure-Approval{background:#FFF6CC;color:#7A6200;border:1px solid #EFD865}
+.s-Overdue{background:#FBE3E0;color:#B42318;border:1px solid #F0B3AD}
+.s-Rejected{background:#FCE9DA;color:#964E18;border:1px solid #F0C29B}
+.s-Closed{background:#D3EFDF;color:#0E4D37;border:1px solid #9FD6B7}
+.stg-draft{background:#E9EEF3!important;color:#3F566B!important;border:1px dashed #829AAF!important}
+.stg-iad-check{background:#DCE6F4!important;color:#1C4684!important;border:1px solid #9DB6DA!important}
+.stg-hod-approval{background:#FFF6CC!important;color:#7A6200!important;border:1px solid #EFD865!important}
+.stg-rejected{background:#FCE9DA!important;color:#964E18!important;border:1px solid #F0C29B!important}
+.stg-issued{background:#E3F4D6!important;color:#2D6A0E!important;border:1px solid #B5DD93!important}
+.dh .pill.s-Draft{background:#E9EEF3;color:#3F566B}.dh .pill.s-Open{background:#DDF1EA;color:#10594F}.dh .pill.s-In-Progress{background:#D9F4F8;color:#006C79}
+.dh .pill.s-Extended,.dh .pill.s-Awaiting-Closure-Approval{background:#FFF6CC;color:#7A6200}.dh .pill.s-Overdue{background:#FBE3E0;color:#B42318}
+.dh .pill.s-Rejected{background:#FCE9DA;color:#964E18}.dh .pill.s-Closed{background:#D3EFDF;color:#0E4D37}
 </style>
 </head>
 <body>
@@ -2594,18 +2618,22 @@ function dr(){
   :'<div class="box" style="white-space:pre-wrap;font-style:italic">'+e(r.rm)+'</div>';
 
  var canModifyAtt=(ad||usr)&&!locked;
- var evBody=''
-  +(canModifyAtt?'<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Optional: paste SharePoint link (saved when you submit)"></div>':'')
-  +(r.at.map(function(a,i){
+ var attRow=function(a,i){
     var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
     var canRemoveLink=ad&&!locked||(usr&&!locked&&a.addedRole==="USER"&&String(a.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
-    return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove your link" onclick="da('+i+')">'+SVG.close+'</button>':(usr?'<span class="lockchip" title="Admin or existing evidence cannot be removed"></span>':''))+'</div></div>';
-  }).join("")||'<div style="color:var(--mut);margin-top:8px">No SharePoint links added yet (optional).</div>');
+    return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove link" onclick="da('+i+')">'+SVG.close+'</button>':'')+'</div></div>';
+ };
+ var admAt=[],usrAt=[];(r.at||[]).forEach(function(a,i){(a.addedRole==="USER"?usrAt:admAt).push([a,i])});
+ var listHtml=function(arr,empty){return arr.map(function(x){return attRow(x[0],x[1])}).join("")||'<div style="color:var(--mut);margin-top:8px">'+empty+'</div>'};
+ var inputRow='<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Optional: paste SharePoint link (saved when you submit)"></div>';
+ var evAdmin=(ad&&canModifyAtt?inputRow:'')+listHtml(admAt,"No supporting documents from IAD yet.");
+ var evUser=(usr&&canModifyAtt?inputRow:'')+listHtml(usrAt,"No evidence added yet (optional).");
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Finding Information</span>'+sec2Badge+'</div>'
   +titleEditRow
   +'<h4 style="margin-top:'+(canEditSec2?"6px":"0")+'">Description &amp; Issue</h4>'+issBody+issTools
-  +(evUnder?'':'<h4>Supporting Documents · '+(r.at||[]).length+' link(s)</h4>'+evBody)
+  +'<h4>Supporting Documents (from IAD) · '+admAt.length+' link(s)</h4>'+evAdmin
+  +(evUnder?'':'<h4>Evidence from Department · '+usrAt.length+' link(s)</h4>'+listHtml(usrAt,"No evidence submitted by the department yet."))
   +'<h4>Recommendations Made</h4>'+recBody
   +'<h4>IAD Remarks</h4>'+rmBody
  +'</div>';
@@ -2632,7 +2660,7 @@ function dr(){
    +'<h4 class="h4-first">Post an update <small>(optional attachment below)</small></h4>'
    +'<div class="row" style="margin-top:0"><div><label class="fl">Reporting month</label><select class="in" id="lm">'+monthOpts()+'</select></div><div><label class="fl">Progress status</label><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div></div>'
    +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
-  +'<h4>Supporting Evidence · '+(r.at||[]).length+' link(s)</h4>'+evBody
+  +'<h4>Supporting Evidence (your links) · '+usrAt.length+' link(s)</h4>'+evUser
   +'<p class="progress-hint">Your update and link are saved together when you click Submit Update.</p></div>'
   +'<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+cmts.length+' comment(s)</span></div>'+LH(cmts,"No comments yet.")+'</div>';
  }else{
