@@ -2630,43 +2630,37 @@ function dr(){
   +'<h4>IAD Remarks</h4>'+rmBody
  +'</div>';
 
- var cmts=all.filter(isCmt),progress=all.filter(isProgress),trail=all;
- var comments=all.filter(function(l){return isCmt(l)||!!commentFromDecision(l)}).map(function(l){return isCmt(l)?l:Object.assign({},l,{m:"Head of IAD Comment",n:commentFromDecision(l)})});
- var cmtHtml=LH(comments,"No comments yet.");
- if(ad){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+'Add IAD Comment</span>'+'<span class="cnt">'+comments.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl">Note</label><input class="in" id="inX" placeholder="Enter note…"></div></div>'
-  +'</div>';
- }else if(hodIt&&!locked){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+'Add IAD Comment</span>'+'<span class="cnt">'+comments.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
-  +'</div>';
- }else if(hod&&!locked){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+'Add IAD Comment</span>'+'<span class="cnt">'+comments.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Type your comment here. It is saved to the audit trail when you Reject & Return to IAD Admin (required) or Approve &amp; Resolve (optional)."></textarea>'
-  +'</div>';
- }else if(usr&&!locked){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+'Submit Monthly Progress</span>'+'<span class="cnt">'+comments.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<h4 class="h4-first">Post an update <small>(optional attachment below)</small></h4>'
-   +'<div class="row" style="margin-top:0"><div><label class="fl">Reporting month</label><select class="in" id="lm">'+monthOpts()+'</select></div><div><label class="fl">Progress status</label><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div></div>'
-   +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
-  +'<h4>Supporting Evidence (your links) · '+usrAt.length+' link(s)</h4>'+evUser
-  +'<p class="progress-hint">Your update and link are saved together when you click Submit Update.</p></div>';
- }else{
-  // Read-only viewers use the shared comment and progress histories below.
- }
-
- 
- html+='<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+comments.length+' comment(s)</span></div>'+cmtHtml+'</div>';
- html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>'+LH(progress,"No progress updates yet.")+'</div>';
- html+='<div class="sec-card">'
-  +'<div class="sec-title" id="secTrail"><span>4. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'
-  +LH(trail,"No audit activities recorded yet.","sys")
- +'</div>';
+   var progress=all.filter(isProgress),trail=all;
+   var comments=all.filter(function(l){return isCmt(l)||!!commentFromDecision(l)}).map(function(l){return isCmt(l)?l:Object.assign({},l,{m:"Head of IAD Comment",n:commentFromDecision(l)})});
+   var commentHistory=LH(comments,"No comments yet."),progressHistory=LH(progress,"No progress updates yet.");
+   if(ad){
+    html+='<div class="sec-card"><div class="sec-title"><span>Add IAD Comment</span><span class="cnt">'+comments.length+' comment(s)</span></div>'
+     +'<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl">Note</label><input class="in" id="inX" placeholder="Enter note..."></div></div>'
+     +'<h4>Comments &amp; IAD Feedback</h4>'+commentHistory+'</div>';
+   }else if(hodIt&&!locked){
+    html+='<div class="sec-card"><div class="sec-title"><span>Add IAD Comment</span><span class="cnt">'+comments.length+' comment(s)</span></div>'
+     +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding..."><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
+     +'<h4>Comments &amp; IAD Feedback</h4>'+commentHistory+'</div>';
+   }else if(hod&&!locked){
+    html+='<div class="sec-card"><div class="sec-title"><span>Add IAD Comment</span><span class="cnt">'+comments.length+' comment(s)</span></div>'
+     +'<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Enter your comment before rejecting or approving closure."></textarea>'
+     +'<h4>Comments &amp; IAD Feedback</h4>'+commentHistory+'</div>';
+   }else if(usr&&!locked){
+    html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>'
+     +'<h4 class="h4-first">Submit monthly progress</h4>'
+     +'<div class="row" style="margin-top:0"><div><label class="fl">Reporting month</label><select class="in" id="lm">'+monthOpts()+'</select></div><div><label class="fl">Progress status</label><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div></div>'
+     +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones..."></textarea></div>'
+     +'<h4>Supporting Evidence (your links) · '+usrAt.length+' link(s)</h4>'+evUser
+     +'<p class="progress-hint">Your update and link are saved together when you click Submit Update.</p>'
+     +'<h4>Monthly progress history</h4>'+progressHistory+'</div>';
+   }
+   if(usr){
+    html+='<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+comments.length+' comment(s)</span></div>'+commentHistory+'</div>';
+   }else{
+    html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>'+progressHistory+'</div>';
+    if(locked)html+='<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span></div>'+commentHistory+'</div>';
+   }
+   html+='<div class="sec-card"><div class="sec-title" id="secTrail"><span>4. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'+LH(trail,"No audit activities recorded yet.","sys")+'</div>';
  var leftBtns=[];
  if(ad&&!locked){
   leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
