@@ -789,7 +789,34 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
  .tl-t{color:#17633e;font-weight:700}
  .progress-hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
  #toast{max-width:min(560px,calc(100vw - 32px));border-radius:12px;overflow-wrap:anywhere;white-space:normal}
- </style>
+ 
+/* ===== v3: PHB font, timeline, clear status colours ===== */
+:root{--mono:"DIN Alternate","DIN Alternate 2014",Barlow,"Segoe UI",sans-serif}
+body,button,input,select,textarea{font-family:"DIN Alternate","DIN Alternate 2014","DIN BlackAlternate",Barlow,"Segoe UI",system-ui,sans-serif!important}
+h1,h2,h3,h4,.dh-t,.sec-title,.dn,.k b{font-family:"DIN BlackAlternate","DIN Alternate","DIN Alternate 2014",Barlow,"Segoe UI",sans-serif;font-weight:700}
+.fl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:0 0 5px}
+.row>div{flex:1;min-width:0}
+.tl{display:block!important;position:relative;margin:4px 0 0!important;padding:0 0 0 26px!important;border:0!important}
+.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:#DCE7E1}
+.tl>div{position:relative;border:0!important;background:transparent!important;border-radius:0!important;padding:0 0 18px!important;margin:0!important}
+.tl>div:last-child{padding-bottom:0!important}
+.tl>div:before{display:block!important;content:"";position:absolute!important;left:-26px!important;top:5px!important;width:12px!important;height:12px!important;border-radius:50%!important;background:var(--navy)!important;border:0!important;box-sizing:border-box}
+.tl.sys>div:before{background:#fff!important;border:2px solid #9AA9B6!important}
+.tl-h{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.tl-m{margin:2px 0 0!important;white-space:pre-wrap}
+.tl-t{font-size:12px;font-weight:700;color:var(--g1)!important;margin-top:2px}
+.s-Draft{background:#EEF2F6;color:#334155;border:1px dashed #94A3B8}
+.s-Open{background:#E3ECF5;color:#113756;border:1px solid #B9CDE0}
+.s-Rejected{background:#FDECEC;color:#B42318;border:1px solid #F3B8B3}
+.s-Awaiting-Closure-Approval{background:#FFF4D6;color:#8A5A00;border:1px solid #F0D58A}
+.stg-draft{background:#EEF2F6!important;color:#334155!important;border:1px dashed #94A3B8!important}
+.stg-iad-check{background:#DCE9F7!important;color:#113756!important;border:1px solid #9CB8D6!important}
+.stg-hod-approval{background:#FFF4D6!important;color:#8A5A00!important;border:1px solid #F0D58A!important}
+.stg-rejected{background:#FDECEC!important;color:#B42318!important;border:1px solid #F3B8B3!important}
+.stg-issued{background:#DDF3E8!important;color:#0E4D37!important;border:1px solid #BFE3CF!important}
+.dh .stg-pill,.dh .pill{font-size:12.5px;padding:4px 12px}
+.dh .pill.s-Rejected{background:#FDECEC;color:#B42318}.dh .pill.s-Draft{background:#EEF2F6;color:#334155}.dh .pill.s-Overdue{background:#fee2e2;color:#b91c1c}.dh .pill.s-Closed{background:#DDF3E8;color:#0E4D37}.dh .pill.s-Open{background:#E3ECF5;color:#113756}
+</style>
 </head>
 <body>
 <div id="gbar"><i></i></div>
@@ -1272,6 +1299,13 @@ function normDue(v){v=String(v==null?"":v).trim();if(!v)return"";var m;
  return""}
 function fmtDue(r){var m=String(r.due||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:(r.dl||"-")}
 function fmtDueLong(r){var m=String(r.due||"").match(/^(\d{4})-(\d{2})-(\d{2})/),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return m?(+m[3])+" "+M[+m[2]-1]+" "+m[1]:(r.dl||"-")}
+function linkify(t){return e(t).replace(/(https?:\/\/[^\s<]+)/g,function(u){var c=u.replace(/[.,;)]+$/,""),tail=u.slice(c.length);return'<a href="'+c+'" target="_blank" rel="noopener noreferrer" style="color:var(--g1);font-weight:700;text-decoration:underline">'+c+'</a>'+tail})}
+function insIssLink(){
+ var ta=g("ed_iss");if(!ta)return;
+ var u=prompt("Paste the link (must start with https://)","https://");if(!u)return;u=u.trim();
+ if(!/^https:\/\//i.test(u)){toast("Link must start with https://");return}
+ var t=(prompt("Link label (optional, e.g. Supporting document)","")||"").trim(),pos=ta.selectionStart==null?ta.value.length:ta.selectionStart,pre=ta.value.slice(0,pos);
+ ta.value=pre+(pre&&!/\s$/.test(pre)?" ":"")+(t?t+" ":"")+u+ta.value.slice(pos);ta.focus()}
 function viewHistory(){var t=g("secTrail");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})}
 function yrOf(r){var m=String(r.due||"").match(/^(\d{4})/);return m?m[1]:""}
 function raisedYr(r){var m=String(r.id||"").match(/^AUD-(\d{4})/)||String(r.dl||"").match(/(20\d\d)/)||String(r.due||"").match(/^(\d{4})/);return m?+m[1]:0}
@@ -1307,7 +1341,7 @@ function isPendingHodIad(r){
 function stageBadgeHtml(r){
  var rv=String(r.rv||"Draft").trim();
  if(r.st==="Closed")return'<span class="stg-pill stg-issued">Approved &amp; Closed</span>';
- if(r.ap==="Returned"&&r.st!=="Closed")return'<span class="stg-pill stg-hod-approval">Rejected by Head of IAD</span>';
+ if(r.ap==="Returned"&&r.st!=="Closed")return'<span class="stg-pill stg-rejected">Rejected by Head of IAD</span>';
  if(isPendingHodIad(r)){
   return'<span class="stg-pill stg-hod-approval">Pending Head of IAD Approval</span>';
  }
@@ -2454,7 +2488,7 @@ function dr(){
 
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
  var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]).reverse();
- var LH=function(a,em){return'<div class="tl">'+(a.length?a.map(function(l){return'<div><div class="tl-h"><b>'+e(l.a||"-")+'</b><span class="tl-d"> · '+e(l.d||"-")+'</span></div><div class="tl-m">'+e(l.n||"")+'</div><div class="tl-t">'+e(l.m||"Update")+(l.s?' · '+e(l.s):'')+'</div></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
+ var LH=function(a,em,c){return'<div class="tl'+(c?" "+c:"")+'">'+(a.length?a.map(function(l){return'<div><div class="tl-h"><b>'+e(l.a||"-")+'</b><span class="tl-d"> · '+e(l.d||"-")+'</span></div><div class="tl-m">'+e(l.n||"")+'</div><div class="tl-t">'+e(l.m||"Update")+(l.s?' · '+e(l.s):'')+'</div></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
 
  var hasExt=(r.ex||0)>0;
  var secNum=1;
@@ -2549,7 +2583,9 @@ function dr(){
   :'';
  var issBody=canEditSec2
   ?'<textarea class="in" id="ed_iss" rows="3">'+e(r.iss==="-"?"":r.iss)+'</textarea>'
-  :'<div class="box" style="white-space:pre-wrap">'+e(r.iss)+'</div>';
+  :'<div class="box" style="white-space:pre-wrap">'+linkify(r.iss)+'</div>';
+ var issTools=canEditSec2?'<div style="margin-top:6px"><button class="btn" type="button" onclick="insIssLink()">+ Insert link in open issue</button></div>':"";
+ var evUnder=usr&&!locked;
  var recBody=canEditSec2
   ?'<textarea class="in" id="ed_rec" rows="3">'+e(r.rec==="-"?"":r.rec)+'</textarea>'
   :'<div class="box" style="white-space:pre-wrap">'+e(r.rec)+'</div>';
@@ -2568,17 +2604,17 @@ function dr(){
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Finding Information</span>'+sec2Badge+'</div>'
   +titleEditRow
-  +'<h4 style="margin-top:'+(canEditSec2?"6px":"0")+'">Description &amp; Issue</h4>'+issBody
+  +'<h4 style="margin-top:'+(canEditSec2?"6px":"0")+'">Description &amp; Issue</h4>'+issBody+issTools
+  +(evUnder?'':'<h4>Supporting Documents · '+(r.at||[]).length+' link(s)</h4>'+evBody)
   +'<h4>Recommendations Made</h4>'+recBody
   +'<h4>IAD Remarks</h4>'+rmBody
-  +'<h4>Supporting Evidence · '+(r.at||[]).length+' link(s)</h4>'+evBody
  +'</div>';
 
  var cmts=all.filter(isCmt),trail=all.filter(function(l){return!isCmt(l)}),cmtHtml='<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:10px"><b style="font-size:13px">Comments ('+cmts.length+')</b>'+LH(cmts,"No comments yet.")+'</div>';
  if(ad){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<div class="row" style="margin-top:0"><select class="in" id="inT" style="max-width:190px;flex:none"><option>Comment</option><option>Recommendation</option></select><input class="in" id="inX" placeholder="Enter note…"></div>'
+   +'<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl">Note</label><input class="in" id="inX" placeholder="Enter note…"></div></div>'
   +cmtHtml+'</div>';
  }else if(hodIt&&!locked){
   html+='<div class="sec-card">'
@@ -2588,15 +2624,16 @@ function dr(){
  }else if(hod&&!locked){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Type your comment here. It is saved to the audit trail when you Reject & Return to IAD Admin (required) or Approve &amp; Resolve (optional)."></textarea>'
+   +'<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Type your comment here. It is saved to the audit trail when you Reject & Return to IAD Admin (required) or Approve &amp; Resolve (optional)."></textarea>'
   +cmtHtml+'</div>';
  }else if(usr&&!locked){
   html+='<div class="sec-card">'
    +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Update</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
    +'<h4 class="h4-first">Post an update <small>(optional attachment below)</small></h4>'
-   +'<div class="row" style="margin-top:0"><select class="in" id="lm">'+monthOpts()+'</select><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div>'
-   +'<div class="row"><textarea class="in" id="ln" rows="3" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
-  +'<p class="progress-hint">Progress updates appear in Section 4 after successful submission.</p></div>'
+   +'<div class="row" style="margin-top:0"><div><label class="fl">Reporting month</label><select class="in" id="lm">'+monthOpts()+'</select></div><div><label class="fl">Progress status</label><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div></div>'
+   +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
+  +'<h4>Supporting Evidence · '+(r.at||[]).length+' link(s)</h4>'+evBody
+  +'<p class="progress-hint">Your update and link are saved together when you click Submit Update.</p></div>'
   +'<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+cmts.length+' comment(s)</span></div>'+LH(cmts,"No comments yet.")+'</div>';
  }else{
   html+='<div class="sec-card"><div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'+LH(cmts,"No comments yet.")+'</div>';
@@ -2605,7 +2642,7 @@ function dr(){
  
  html+='<div class="sec-card">'
   +'<div class="sec-title" id="secTrail"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'
-  +LH(trail,"No audit trail events recorded yet.")
+  +LH(trail,"No audit trail events recorded yet.","sys")
  +'</div>';
 
  var leftBtns=[];
@@ -2635,7 +2672,7 @@ function dr(){
  var stg=isPrivilegedViewer()?stageBadgeHtml(r):"";
  var lvl=riskLv(r),riskTxt='<span class="dot" style="background:'+(lvl==="High"?"#b91c1c":lvl==="Medium"?"#d97706":"#1B8754")+'"></span>'+lvl+' ('+String(r.lk||"-").charAt(0)+'/'+String(r.im||"-").charAt(0)+')';
  g("dr").innerHTML='<div class="dh"><div class="dh-main"><div class="dh-t">'+e(r.id)+': '+e(r.t)+'</div><div class="dh-s">'+pill(r.st)+(locked?'<span class="lockchip"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked for Editing</span>':'')+stg+'</div></div>'
-  +'<div class="dh-side"><div class="dh-kv"><small>Audit Cycle</small><b>'+e(r.cy||"-")+'</b></div><div class="dh-kv"><small>Due Date</small><b>'+e(fmtDueLong(r))+'</b></div>'
+  +'<div class="dh-side">'
   +'<button class="btn" type="button" onclick="dlpdf()">'+SVG.dl+' Download PDF Report</button>'
   +'<button class="btn" type="button" onclick="viewHistory()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg> View History</button>'
   +'<button class="btn dh-x" type="button" title="Close" onclick="cl()">'+SVG.close+'</button></div></div>'
