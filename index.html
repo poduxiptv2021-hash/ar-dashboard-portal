@@ -14,17 +14,17 @@
 :root {
   --bg: #f7f9fb;
   --card: #ffffff;
-  --tx: #172f4b;
-  --mut: #52647a;
-  --bd: #dce3ea;
+  --tx: #113756;
+  --mut: #4D6475;
+  --bd: #DCE7E1;
   --soft: #f1f5f9;
-  --g1: #51920A;       /* PHB Corporate Green */
-  --g4: #3b6b07;       /* PHB Deep Green */
-  --g3: #eef6e6;       /* Subtle Green Tint */
-  --navy: #172F4B;     /* PHB Corporate Navy */
-  --navy-deep: #0e1e31;
+  --g1: #1B8754;       /* PHB Corporate Green */
+  --g4: #0E4D37;       /* PHB Deep Green */
+  --g3: #E8F5EE;       /* Subtle Green Tint */
+  --navy: #113756;     /* PHB Corporate Navy */
+  --navy-deep: #0A2540;
   --danger: #b91c1c;
-  --sh: 0 2px 10px rgba(23, 47, 75, 0.05);
+  --sh: 0 2px 10px rgba(17, 55, 86, 0.05);
   --mono: Barlow, "Segoe UI", system-ui, sans-serif;
 }
 
@@ -61,7 +61,7 @@ body.auth .pubo { display: none !important; }
   border-radius: 18px;
   padding: 36px;
   width: min(460px, 100%);
-  box-shadow: 0 20px 48px rgba(14, 30, 49, 0.28);
+  box-shadow: 0 20px 48px rgba(10, 37, 64, 0.28);
   border: 1px solid var(--bd);
 }
 .lc h2 { font-size: 25px; font-weight: 800; color: var(--navy); margin: 0; }
@@ -195,7 +195,7 @@ section { scroll-margin-top: 86px; }
   padding: 30px 34px;
   color: #fff;
   background: linear-gradient(110deg, var(--navy) 0%, var(--navy-deep) 68%, var(--g4) 100%);
-  box-shadow: 0 10px 26px rgba(23, 47, 75, 0.14);
+  box-shadow: 0 10px 26px rgba(17, 55, 86, 0.14);
   margin-bottom: 24px;
 }
 .bt1 {
@@ -210,7 +210,7 @@ section { scroll-margin-top: 86px; }
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #b7e485;
+  color: #9BE7C4;
   margin-bottom: 6px;
 }
 .banner h1 {
@@ -220,7 +220,7 @@ section { scroll-margin-top: 86px; }
   letter-spacing: -0.02em;
   line-height: 1.12;
 }
-.banner h1 em { font-style: normal; color: #b7e485; }
+.banner h1 em { font-style: normal; color: #9BE7C4; }
 .chp {
   padding: 11px 20px;
   border-radius: 10px;
@@ -368,9 +368,9 @@ tr.r:hover { background: var(--soft); }
   font-weight: 700;
   white-space: nowrap;
 }
-.s-Open { background: #e0e7ff; color: #1e3a8a; }
-.s-In-Progress { background: #e0f2fe; color: #075985; }
-.s-Extended { background: #ede9fe; color: #5b21b6; }
+.s-Open { background: #E3ECF5; color: #113756; }
+.s-In-Progress { background: #DDF3E8; color: #0E4D37; }
+.s-Extended { background: #EAEFF4; color: #3B536B; }
 .s-Overdue { background: #fee2e2; color: #b91c1c; }
 .s-Closed { background: var(--g3); color: var(--g4); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
@@ -390,17 +390,17 @@ tr.r:hover { background: var(--soft); }
 .stg-draft {
   background: var(--g3);
   color: var(--g4);
-  border: 1px solid #c5e0a8;
+  border: 1px solid #BFE3CF;
 }
 .stg-iad-check {
   background: var(--navy);
-  color: #b7e485;
+  color: #9BE7C4;
   border: 1px solid var(--navy-deep);
 }
 .stg-hod-approval {
   background: var(--g4);
   color: #ffffff;
-  border: 1px solid #2b4e05;
+  border: 1px solid #0E4D37;
 }
 .stg-issued {
   background: var(--g1);
@@ -418,7 +418,7 @@ tr.r:hover { background: var(--soft); }
 .ov {
   position: fixed;
   inset: 0;
-  background: rgba(14, 30, 49, 0.58);
+  background: rgba(10, 37, 64, 0.58);
   backdrop-filter: blur(2px);
   display: none;
   z-index: 40;
@@ -430,7 +430,7 @@ tr.r:hover { background: var(--soft); }
   max-height: 90vh;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(14, 30, 49, 0.35);
+  box-shadow: 0 24px 60px rgba(10, 37, 64, 0.35);
   background: var(--card);
   display: flex;
   flex-direction: column;
@@ -601,7 +601,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   z-index: 50;
   display: none;
   place-items: center;
-  background: rgba(14, 30, 49, 0.58);
+  background: rgba(10, 37, 64, 0.58);
   backdrop-filter: blur(2px);
   padding: 16px;
 }
@@ -614,7 +614,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   max-height: 92vh;
   overflow-y: auto;
   border: 1px solid var(--bd);
-  box-shadow: 0 24px 60px rgba(14, 30, 49, 0.35);
+  box-shadow: 0 24px 60px rgba(10, 37, 64, 0.35);
 }
 .drop { border: 2px dashed var(--bd); border-radius: 12px; padding: 18px; text-align: center; background: var(--soft); }
 
@@ -633,7 +633,7 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   display: none;
   z-index: 90;
   font-weight: 700;
-  box-shadow: 0 10px 25px rgba(14, 30, 49, 0.25);
+  box-shadow: 0 10px 25px rgba(10, 37, 64, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 #toast:before {
@@ -656,29 +656,29 @@ h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--navy); 
   .hb { grid-template-columns: 110px 1fr 30px; }
   .db { padding: 16px; }
 }
-#gbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;overflow:hidden;display:none;background:rgba(81,146,10,.15)}
-#gbar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#51920A,#0b2a4a);animation:gbar 1s infinite ease-in-out}
+#gbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;overflow:hidden;display:none;background:rgba(27,135,84,.15)}
+#gbar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#1B8754,#113756);animation:gbar 1s infinite ease-in-out}
 @keyframes gbar{0%{margin-left:-35%}100%{margin-left:100%}}
 .kc{display:flex;align-items:center;gap:16px;padding:16px 20px;border:2px solid;border-radius:14px;flex:1;min-width:200px;background:#fff}
-.kc small{display:block;font-weight:800;font-size:12px;letter-spacing:.04em;color:#0b2a4a}.kc b{font-size:34px;color:#0b2a4a}
-.kdon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}.kdon span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0e7fa8}
-.kt{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}.kt th{background:#0b2a4a;color:#fff;padding:8px 10px;font-size:12px;text-align:center;white-space:nowrap}.kt td{padding:7px 10px;text-align:center;border-bottom:1px solid #e5eaf0}.kt td:first-child{text-align:left;font-weight:600;white-space:nowrap}.kt tr.kb td{background:#e6f0fb;font-weight:800;color:#1d4ed8}.kt td.kx{font-weight:800;color:#1d4ed8;background:#f3f8fd}
-.ktile{background:#fff;border:1px solid #e5eaf0;border-radius:10px;padding:8px 6px;text-align:center;min-width:64px}.ktile b{display:block;font-size:12px;color:#0b2a4a}.ktile span{font-weight:800;font-size:15px}
+.kc small{display:block;font-weight:800;font-size:12px;letter-spacing:.04em;color:#113756}.kc b{font-size:34px;color:#113756}
+.kdon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}.kdon span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;color:#3DBE86}
+.kt{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}.kt th{background:#113756;color:#fff;padding:8px 10px;font-size:12px;text-align:center;white-space:nowrap}.kt td{padding:7px 10px;text-align:center;border-bottom:1px solid #e5eaf0}.kt td:first-child{text-align:left;font-weight:600;white-space:nowrap}.kt tr.kb td{background:#e6f0fb;font-weight:800;color:#113756}.kt td.kx{font-weight:800;color:#113756;background:#f3f8fd}
+.ktile{background:#fff;border:1px solid #e5eaf0;border-radius:10px;padding:8px 6px;text-align:center;min-width:64px}.ktile b{display:block;font-size:12px;color:#113756}.ktile span{font-weight:800;font-size:15px}
 body:not(.pg-rep) #s4{display:none!important}
 body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 #s2 .tw table{font-size:13px}#s2 td .t,#s2 td .cl{font-size:13px}#s2 td .id{font-size:11px}#s2 th{font-size:11px}
 .ms.in{padding:0;position:relative}.ms summary{cursor:pointer;list-style:none;padding:10px 12px}.ms summary::-webkit-details-marker{display:none}
 .ms-p{position:absolute;z-index:50;left:0;right:0;top:100%;background:#fff;border:1px solid var(--bd);border-radius:10px;max-height:240px;overflow:auto;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .ms-p label{display:flex;gap:8px;align-items:center;padding:5px 8px;font-size:13px;cursor:pointer}.ms-p label:hover{background:var(--soft)}
-.sec-card{border-left:4px solid #51920A;border-radius:14px;box-shadow:0 2px 10px rgba(23,47,75,.06)}
+.sec-card{border-left:4px solid #1B8754;border-radius:14px;box-shadow:0 2px 10px rgba(17,55,86,.06)}
 .sec-title{font-size:16px}
-#kp .k{border-top:4px solid #51920A}#kp .k:nth-child(2){border-top-color:#4f46e5}#kp .k:nth-child(3){border-top-color:#b91c1c}#kp .k:nth-child(5){border-top-color:#0e7fa8}
+#kp .k{border-top:4px solid #1B8754}#kp .k:nth-child(2){border-top-color:#113756}#kp .k:nth-child(3){border-top-color:#b91c1c}#kp .k:nth-child(5){border-top-color:#3DBE86}
 .dash{display:grid;gap:16px}
 .dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.dc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(23,47,75,.05)}
+.dc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(17,55,86,.05)}
 .dc.red{background:#fdf0f0;border-color:#efc2c2}
 .dt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy)}
-.dp{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef6e6;color:#3b6b07;border:1px solid #c5e0a8;white-space:nowrap}
+.dp{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#E8F5EE;color:#0E4D37;border:1px solid #BFE3CF;white-space:nowrap}
 .dc.red .dp{background:#fbe0e0;color:#8f1d1d;border-color:#efb0b0}
 .dn{font-size:34px;font-weight:800;color:var(--navy);margin:8px 0 6px}
 .ds{font-size:12.5px;color:var(--mut);border-top:1px solid var(--bd);padding-top:8px}
@@ -706,7 +706,7 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 .ferr-box{background:#fdf0f0;border:1px solid #efc2c2;color:#8f1d1d;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px}
 .ferr-box ul{margin:6px 0 0 18px;padding:0}
 #gspin{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:10px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:10px 18px;border-radius:99px}
-.spn{width:16px;height:16px;border:3px solid rgba(255,255,255,.3);border-top-color:#b7e485;border-radius:50%;animation:spn .8s linear infinite}
+.spn{width:16px;height:16px;border:3px solid rgba(255,255,255,.3);border-top-color:#9BE7C4;border-radius:50%;animation:spn .8s linear infinite}
 @keyframes spn{to{transform:rotate(360deg)}}
 
 /* ===== v2: PHB look, card layout like the mockup ===== */
@@ -727,7 +727,7 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 .dh .btn:hover{border-color:var(--g1);color:var(--g1)}
 .dh .dh-x{padding:8px 10px}
 .db{padding:22px 28px;background:var(--bg)}
-.notice-ok{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:11px 16px;border-radius:10px;background:var(--g3);border:1px solid #c5e0a8;color:var(--g4);font-weight:600;font-size:14px}
+.notice-ok{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:11px 16px;border-radius:10px;background:var(--g3);border:1px solid #BFE3CF;color:var(--g4);font-weight:600;font-size:14px}
 .sec-card{background:#fff;border:1px solid var(--bd)!important;border-left:1px solid var(--bd)!important;border-radius:14px!important;padding:22px 24px;margin-bottom:18px}
 .sec-title{font-size:17px!important;font-weight:800;color:var(--navy);border-bottom:0!important;padding-bottom:0!important;margin:0 0 16px!important}
 .sec-title .cnt{font-size:12.5px;font-weight:600;color:var(--mut)}
@@ -749,35 +749,44 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
 .dfoot{background:#fff}
 .dc{border:1px solid var(--bd);border-radius:14px!important;padding:18px 20px}
 .dc .dt{font-size:14px;color:var(--navy)}
+.dp{background:var(--g3);color:var(--g4);border-color:#BFE3CF}
 .dc.red .dp{background:#fbe0e0;color:#8f1d1d;border-color:#efb0b0}
+#kp .k{border-top:4px solid var(--g1)}
+#kp .k:nth-child(2){border-top-color:var(--navy)}
+#kp .k:nth-child(5){border-top-color:#3DBE86}
+.s-Open{background:#E3ECF5;color:#113756}
+.s-In-Progress{background:#DDF3E8;color:#0E4D37}
+.s-Closed{background:#DDF3E8;color:#0E4D37}
 @media(max-width:900px){.g-meta{grid-template-columns:1fr}.dh-side{justify-content:flex-start}}
 
 /* Targeted detail view polish, consistent across all roles */
-.dh{background:linear-gradient(110deg,var(--navy) 0%,var(--navy-deep) 72%,var(--g4) 100%)!important;color:#fff!important;border-bottom:0!important;padding:20px 26px!important;gap:16px!important}
+.dh{background:linear-gradient(108deg,#142e4b 0%,#0c233a 63%,#326900 100%)!important;color:#fff!important;border-bottom:0!important;padding:20px 26px!important;gap:16px!important}
 .dh-t{color:#fff!important;font-size:clamp(19px,2vw,25px)!important;overflow-wrap:anywhere}
 .dh .dh-kv small,.dh .dh-kv b,.dh .lockchip{color:#eef6f2!important}
 .dh .btn{background:rgba(255,255,255,.13)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 .dh .btn:hover{background:rgba(255,255,255,.23)!important}
+.dh .pill{background:#dfe9ff;color:#173c79}
+.dh .stg-pill{background:#3c8200;color:#fff;border-color:#3c8200}
 .dh-side{gap:9px!important;align-self:flex-start}
 .db{padding:20px 24px!important;scrollbar-gutter:stable}
 .sec-card{padding:20px 22px!important;margin-bottom:16px!important;border-radius:14px!important;overflow-wrap:anywhere}
-.sec-card .box{background:#f1f5f9!important;border:1px solid #dce3ea!important;border-radius:10px!important;padding:12px 14px!important;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65!important;max-height:360px;overflow-y:auto}
+.sec-card .box{background:#f1f5f9!important;border:1px solid #dde5ed!important;border-radius:10px!important;padding:12px 14px!important;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65!important;max-height:360px;overflow-y:auto}
 .sec-card textarea{min-height:96px;resize:vertical;line-height:1.6}
 .sec-card .g-meta{gap:14px 22px!important}
-.sec-card .f{background:#f1f5f9!important;border:1px solid #dce3ea!important;padding:12px 14px!important;border-radius:10px;overflow-wrap:anywhere}
+.sec-card .f{background:#f4f7fa!important;border:1px solid #e2e9ef!important;padding:12px 14px!important;border-radius:10px;overflow-wrap:anywhere}
 .sec-card .f b{overflow-wrap:anywhere}
-.sec-title{gap:12px;flex-wrap:wrap;border-bottom:1px solid #dce3ea!important;padding-bottom:10px!important}
+.sec-title{gap:12px;flex-wrap:wrap;border-bottom:1px solid #e3eaf0!important;padding-bottom:10px!important}
 .att{overflow-wrap:anywhere;flex-wrap:wrap;background:#f1f5f9!important}
 .att b{overflow-wrap:anywhere;word-break:break-word}
 .dfoot{gap:12px!important;padding:13px 22px!important}
 .dfoot .btn{min-height:42px}
 @media(max-width:800px){.dh{padding:16px!important}.db{padding:14px!important}.sec-card{padding:15px!important}.dgrid{grid-template-columns:1fr!important}}
  .tl{display:flex;flex-direction:column;gap:10px;border:0!important;padding:0!important;margin:0!important}
- .tl>div{border:1px solid #dce3ea;background:#f8fafc;border-radius:11px;padding:12px 14px;margin:0!important}
+ .tl>div{border:1px solid #e0e8ef;background:#f8fafc;border-radius:11px;padding:12px 14px;margin:0!important}
  .tl>div:before{display:none!important}
  .tl-h{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
  .tl-m{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
- .tl-t{color:var(--g4);font-weight:700}
+ .tl-t{color:#17633e;font-weight:700}
  .progress-hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
  #toast{max-width:min(560px,calc(100vw - 32px));border-radius:12px;overflow-wrap:anywhere;white-space:normal}
  
@@ -788,7 +797,7 @@ h1,h2,h3,h4,.dh-t,.sec-title,.dn,.k b{font-family:"DIN BlackAlternate","DIN Alte
 .fl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:0 0 5px}
 .row>div{flex:1;min-width:0}
 .tl{display:block!important;position:relative;margin:4px 0 0!important;padding:0 0 0 26px!important;border:0!important}
-.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:#dce3ea}
+.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:#DCE7E1}
 .tl>div{position:relative;border:0!important;background:transparent!important;border-radius:0!important;padding:0 0 18px!important;margin:0!important}
 .tl>div:last-child{padding-bottom:0!important}
 .tl>div:before{display:block!important;content:"";position:absolute!important;left:-26px!important;top:5px!important;width:12px!important;height:12px!important;border-radius:50%!important;background:var(--navy)!important;border:0!important;box-sizing:border-box}
@@ -797,26 +806,40 @@ h1,h2,h3,h4,.dh-t,.sec-title,.dn,.k b{font-family:"DIN BlackAlternate","DIN Alte
 .tl-m{margin:2px 0 0!important;white-space:pre-wrap}
 .tl-t{font-size:12px;font-weight:700;color:var(--g1)!important;margin-top:2px}
 .s-Draft{background:#EEF2F6;color:#334155;border:1px dashed #94A3B8}
+.s-Open{background:#E3ECF5;color:#113756;border:1px solid #B9CDE0}
 .s-Rejected{background:#FDECEC;color:#B42318;border:1px solid #F3B8B3}
 .s-Awaiting-Closure-Approval{background:#FFF4D6;color:#8A5A00;border:1px solid #F0D58A}
+.stg-draft{background:#EEF2F6!important;color:#334155!important;border:1px dashed #94A3B8!important}
+.stg-iad-check{background:#DCE9F7!important;color:#113756!important;border:1px solid #9CB8D6!important}
+.stg-hod-approval{background:#FFF4D6!important;color:#8A5A00!important;border:1px solid #F0D58A!important}
 .stg-rejected{background:#FDECEC!important;color:#B42318!important;border:1px solid #F3B8B3!important}
+.stg-issued{background:#DDF3E8!important;color:#0E4D37!important;border:1px solid #BFE3CF!important}
 .dh .stg-pill,.dh .pill{font-size:12.5px;padding:4px 12px}
-.dh .pill.s-Rejected{background:#FDECEC;color:#B42318}.dh .pill.s-Draft{background:#EEF2F6;color:#334155}
+.dh .pill.s-Rejected{background:#FDECEC;color:#B42318}.dh .pill.s-Draft{background:#EEF2F6;color:#334155}.dh .pill.s-Overdue{background:#fee2e2;color:#b91c1c}.dh .pill.s-Closed{background:#DDF3E8;color:#0E4D37}.dh .pill.s-Open{background:#E3ECF5;color:#113756}
 
 /* ===== v4: PHB brand slide palette ===== */
+:root{--g1:#1C876A;--g4:#10594F;--g3:#E3F4EE;--navy:#113756}
+.dh,.banner{background:linear-gradient(100deg,#27A12B 0%,#0A8C8F 52%,#0B2E6B 100%)!important}
 .btn.p{background:var(--g1);border-color:var(--g1)}
 body{font-weight:500;letter-spacing:0}
 .sec-title,.dh-t,.dn,.dt,.k b{font-weight:700!important}
 .f b,.sec-card h4,.tl-h b{font-weight:600}
 .sec-title{font-size:16px!important}
-
-
-/* ===== long-title spacing (detail header) ===== */
-.dh-main{flex:1 1 380px;min-width:0;padding-right:12px}
-.dh-id{display:inline-block;margin:0 0 10px;padding:3px 11px;border-radius:7px;font-size:12px;font-weight:700;letter-spacing:.07em;color:#b7e485;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
-.dh-t{line-height:1.32!important;letter-spacing:.012em;text-wrap:balance;max-width:880px;padding:2px 0}
-.dh-t.long{font-size:clamp(17px,1.5vw,21px)!important;line-height:1.4!important}
-.dh-s{margin-top:14px!important;row-gap:8px}
+.s-Draft{background:#E9EEF3;color:#3F566B;border:1px dashed #829AAF}
+.s-Open{background:#DDF1EA;color:#10594F;border:1px solid #A9D9C8}
+.s-In-Progress{background:#D9F4F8;color:#006C79;border:1px solid #9BDDE6}
+.s-Extended,.s-Awaiting-Closure-Approval{background:#FFF6CC;color:#7A6200;border:1px solid #EFD865}
+.s-Overdue{background:#FBE3E0;color:#B42318;border:1px solid #F0B3AD}
+.s-Rejected{background:#FCE9DA;color:#964E18;border:1px solid #F0C29B}
+.s-Closed{background:#D3EFDF;color:#0E4D37;border:1px solid #9FD6B7}
+.stg-draft{background:#E9EEF3!important;color:#3F566B!important;border:1px dashed #829AAF!important}
+.stg-iad-check{background:#DCE6F4!important;color:#1C4684!important;border:1px solid #9DB6DA!important}
+.stg-hod-approval{background:#FFF6CC!important;color:#7A6200!important;border:1px solid #EFD865!important}
+.stg-rejected{background:#FCE9DA!important;color:#964E18!important;border:1px solid #F0C29B!important}
+.stg-issued{background:#E3F4D6!important;color:#2D6A0E!important;border:1px solid #B5DD93!important}
+.dh .pill.s-Draft{background:#E9EEF3;color:#3F566B}.dh .pill.s-Open{background:#DDF1EA;color:#10594F}.dh .pill.s-In-Progress{background:#D9F4F8;color:#006C79}
+.dh .pill.s-Extended,.dh .pill.s-Awaiting-Closure-Approval{background:#FFF6CC;color:#7A6200}.dh .pill.s-Overdue{background:#FBE3E0;color:#B42318}
+.dh .pill.s-Rejected{background:#FCE9DA;color:#964E18}.dh .pill.s-Closed{background:#D3EFDF;color:#0E4D37}
 </style>
 </head>
 <body>
@@ -1231,11 +1254,29 @@ function myScope(r){
  return"";
 }
 function scopeBadge(r){var t={personal:"My Audit"}[myScope(r)];return t?' <span class="stg-pill stg-issued">'+t+'</span>':""}
-function isCmt(l){
- var m=String(l&&l.m||"").trim(),stage=String(l&&l.s||"").trim();
- // Only conversational remarks belong in Section 3. Progress and edits belong in Section 4.
- return /Comment$/i.test(m)||/^IAD (comment|recommendation|note)$/i.test(m)||stage==="Comment";
+function isCmt(l){var m=String(l&&l.m||"").toLowerCase(),st=String(l&&l.s||"").toLowerCase();return st==="comment"||/comment|recommendation|iad note/.test(m)}
+function isProgress(l){return /monthly progress update|^update$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}$/i.test(String(l&&l.m||""))}
+function commentText(l){var n=String(l&&l.n||"");if(isCmt(l))return n;var m=n.match(/(?:^|\s)Comment:\s*([\s\S]+)$/i);return m?m[1].trim():""}
+function readableActivity(l){
+ var m=String(l&&l.m||""),n=String(l&&l.n||""),st=String(l&&l.s||"");
+ if(isProgress(l))return "Progress update submitted";
+ if(/rejected by head of iad/i.test(m))return "Closure rejected by Head of IAD";
+ if(/head of iad approval/i.test(m))return "Closure approved by Head of IAD";
+ if(/hod it approval/i.test(m))return "Finding approved by Head of IT";
+ if(/admin edit|iad edit/i.test(m))return "Finding details updated";
+ if(/extension/i.test(m))return "Deadline extended";
+ if(/import/i.test(m))return "Finding imported";
+ if(/workflow/i.test(m)){
+  if(/issued|re-issued/i.test(n+" "+st))return "Finding issued to department";
+  if(/iad check/i.test(n+" "+st))return "Submitted for IAD review";
+  if(/closure submitted|boss approval/i.test(n+" "+st))return "Submitted for closure approval";
+  if(/draft|saved by auditor/i.test(n+" "+st))return "Finding created as draft";
+  return "Audit action recorded";
+ }
+ if(isCmt(l))return "Comment added";
+ return m||"Audit activity";
 }
+
 function latestCmt(r){return chronoLogs(Array.isArray(r.lg)?r.lg:[]).filter(isCmt).pop()}
 function grabLink(r){var el=g("lu");if(!el)return true;var u=el.value.trim();if(!u)return true;
  if(!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return false}
@@ -1885,10 +1926,10 @@ function dashHtml(){
  var card=function(cls,t,pill,n,sub){return'<div class="dc'+cls+'"><div class="dt"><span>'+t+'</span><span class="dp">'+pill+'</span></div><div class="dn">'+n+'</div><div class="ds">'+sub+'</div></div>'};
  var h='<div class="dcards">'
   +card("","Total Audit Findings","All findings",T,"Outstanding "+O.length+" · Resolved "+RS.length)
-  +card("","Open Issues","Active Attention",'<span style="color:#172F4B">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
+  +card("","Open Issues","Active Attention",'<span style="color:#113756">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
   +card(" red","Overdue Findings",OV.length?"Requires Immediate Action":"On Track",'<span style="color:#b91c1c">'+OV.length+'</span>',"Past due date · action required")
-  +card("","Resolved &amp; Closed","Approved &amp; Closed",'<span style="color:#51920A">'+RS.length+'</span>',"Closed findings in view");
- if(isUserRole())h+='<div class="dc"><div class="dt"><span>Closure Rate</span></div><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="dring sm" style="background:conic-gradient(#51920A '+(pct*3.6)+'deg,#dfe8d3 0)"><span>'+pct+'%</span></div><div class="ds" style="border:0;padding:0">'+RS.length+' of '+T+' resolved</div></div></div>';
+  +card("","Resolved &amp; Closed","Approved &amp; Closed",'<span style="color:#1B8754">'+RS.length+'</span>',"Closed findings in view");
+ if(isUserRole())h+='<div class="dc"><div class="dt"><span>Closure Rate</span></div><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="dring sm" style="background:conic-gradient(#1B8754 '+(pct*3.6)+'deg,#D5EBDD 0)"><span>'+pct+'%</span></div><div class="ds" style="border:0;padding:0">'+RS.length+' of '+T+' resolved</div></div></div>';
  h+='</div>';
  return h}
 function twoCol(){
@@ -2220,7 +2261,7 @@ var D=[];function sv(){}function g(i){return document.getElementById(i)}
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function sc(s){return"s-"+s.replace(" ","-")}
 function pill(s){s=String(s==null?"":s);return'<span class="pill '+e(sc(s))+'">'+e(displayStatus(s))+'</span>'}
-function rk(l,i){var h=l==="High"||i==="High",m=l==="Medium"||i==="Medium";return'<span class="dot" style="background:'+(h?"#b91c1c":m?"#d97706":"#51920A")+'"></span>'+l[0]+" / "+i[0]}
+function rk(l,i){var h=l==="High"||i==="High",m=l==="Medium"||i==="Medium";return'<span class="dot" style="background:'+(h?"#b91c1c":m?"#d97706":"#1B8754")+'"></span>'+l[0]+" / "+i[0]}
 function toast(m){var t=g("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},Math.max(2800,String(m).length*75))}
 function show(i){g(i).classList.add("show")}function hide(i){g(i).classList.remove("show")}
 
@@ -2246,7 +2287,7 @@ function kpi(){
  var inD=function(L,d){return L.filter(function(r){return depsOf(r).indexOf(d)>=0})};
  var T=all.length,Out=f(all,"Outstanding").length,Ov=f(all,"Overdue").length,Rs=f(all,"Closed").length;
  var pc=function(c,t){return t?Math.round(c/t*100):0},rate=pc(Rs,T);
- var col=function(v){return v>=80?"#15803d":v>=50?"#b45309":"#b91c1c"};
+ var col=function(v){return v>=80?"#1B8754":v>=50?"#b45309":"#b91c1c"};
  var sub=[];
  if(PER==="year"){for(var q=0;q<12;q++)(function(q){sub.push(["Due in "+mn[q]+" "+R.label,A.filter(function(r){return+r.due.slice(5,7)-1===q})])})(q)}
  else if(PER==="all"){var yy={};A.forEach(function(r){yy[r.due.slice(0,4)]=1});Object.keys(yy).sort().forEach(function(y){sub.push(["Due in "+y,A.filter(function(r){return r.due.slice(0,4)===y})])})}
@@ -2256,7 +2297,7 @@ function kpi(){
  sub.forEach(function(x){rows.push(x)});
  rows.push(["Total issues",all,"kb"],["Outstanding (Open + In Progress + Extended)",f(all,"Outstanding")],["Overdue",f(all,"Overdue")],["Resolved",f(all,"Closed")]);
  var per=[["month","Current Month"],["quarter","Current Quarter"],["year","Current Year"],["all","All Years"]];
- var card=function(c,l,v,x){return'<div class="kc" style="border-color:'+c+'"><div><small>'+l+'</small><b style="color:'+(x||"#0b2a4a")+'">'+v+'</b></div></div>'};
+ var card=function(c,l,v,x){return'<div class="kc" style="border-color:'+c+'"><div><small>'+l+'</small><b style="color:'+(x||"#113756")+'">'+v+'</b></div></div>'};
  el.innerHTML='<h3 style="margin:0 0 4px;font-size:20px;color:var(--navy);font-weight:800;text-align:center">Governance KPI - AR Closure Tracker as of '+mon+'</h3>'
   +'<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:12px">Period: <b>'+e(R.label)+'</b> · based on Due Date'+(B.length?' · includes '+B.length+' brought forward':'')+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:14px">'
@@ -2264,9 +2305,9 @@ function kpi(){
   +'<select class="in" style="max-width:140px;flex:none"'+(RY===""?" disabled":"")+' onchange="RM=this.value;rep()"><option value="">All months</option>'+mn.map(function(m,i){return'<option value="'+(i+1)+'"'+(String(i+1)===String(RM)?" selected":"")+'>'+m+'</option>'}).join("")+'</select>'
   +'<button type="button" class="btn" onclick="reload()">Refresh</button><button type="button" class="btn" onclick="repExcel()">Download Excel</button><button type="button" class="btn" onclick="repPdf()">Download PDF</button></div>'
   +'<div style="display:flex;gap:14px;flex-wrap:wrap">'
-  +card("#51920A","TOTAL FINDINGS",T)+card("#4f46e5","OUTSTANDING",Out,"#4f46e5")+card("#b91c1c","OVERDUE",Ov,"#b91c1c")+card("#15803d","RESOLVED",Rs,"#15803d")
-  +'<div class="kc" style="border-color:#0e7fa8"><div class="kdon" style="background:conic-gradient(#0e7fa8 '+(rate*3.6)+'deg,#dbeafe 0)"><span>'+rate+'%</span></div><div><small>CLOSURE RATE</small><b style="color:#0e7fa8">'+rate+'%</b></div></div></div>'
-  +'<div style="margin-top:14px;font-weight:800;font-size:12px;color:#0b2a4a;letter-spacing:.04em">CLOSURE RATE BY DEPARTMENT ('+e(R.label)+')</div>'
+  +card("#1B8754","TOTAL FINDINGS",T)+card("#113756","OUTSTANDING",Out,"#113756")+card("#b91c1c","OVERDUE",Ov,"#b91c1c")+card("#1B8754","RESOLVED",Rs,"#1B8754")
+  +'<div class="kc" style="border-color:#3DBE86"><div class="kdon" style="background:conic-gradient(#3DBE86 '+(rate*3.6)+'deg,#dbeafe 0)"><span>'+rate+'%</span></div><div><small>CLOSURE RATE</small><b style="color:#3DBE86">'+rate+'%</b></div></div></div>'
+  +'<div style="margin-top:14px;font-weight:800;font-size:12px;color:#113756;letter-spacing:.04em">CLOSURE RATE BY DEPARTMENT ('+e(R.label)+')</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(ks.map(function(k){var L=inD(all,k),v=pc(f(L,"Closed").length,L.length);return'<div class="ktile" title="'+e(k)+'"><b>'+e(ab[k])+'</b><span style="color:'+col(v)+'">'+v+'%</span></div>'}).join("")||'<span style="color:var(--mut)">No findings with a due date in this period.</span>')+'</div>'
   +(ks.length?'<table class="kt"><thead><tr><th style="text-align:left">ISSUE SUMMARY</th>'+ks.map(function(k){return'<th title="'+e(k)+'">'+e(ab[k])+'</th>'}).join("")+'<th>TOTAL</th></tr></thead><tbody>'
   +rows.map(function(x){return'<tr class="'+(x[2]||"")+'"><td>'+e(x[0])+'</td>'+ks.map(function(k){return'<td>'+inD(x[1],k).length+'</td>'}).join("")+'<td class="kx">'+x[1].length+'</td></tr>'}).join("")
@@ -2291,9 +2332,9 @@ function rep(){
  });
 
  var stMeta=[
-  {k:"Outstanding",lbl:"Outstanding",col:"#4f46e5"},
+  {k:"Outstanding",lbl:"Outstanding",col:"#113756"},
   {k:"Overdue",lbl:"Overdue",col:"#b91c1c"},
-  {k:"Closed",lbl:"Resolved",col:"#51920A"}
+  {k:"Closed",lbl:"Resolved",col:"#1B8754"}
  ];
  var maxSt=Math.max(1,Math.max.apply(null,stMeta.map(function(m){return scnt[m.k]||0})));
  if(g("statusBarCard")){
@@ -2331,7 +2372,7 @@ function rep(){
 
  var ks=Object.keys(dm).sort(function(a,b){return dm[b].t-dm[a].t});
  var maxDept=Math.max(1,ks.length?dm[ks[0]].t:1);
- var segColors={Outstanding:"#4f46e5",Overdue:"#b91c1c",Closed:"#51920A"};
+ var segColors={Outstanding:"#113756",Overdue:"#b91c1c",Closed:"#1B8754"};
  g("rp").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">'
   +'<div><h3 style="margin:0 0 4px;font-size:18px;color:var(--navy);font-weight:800">Department Findings Breakdown</h3>'
   +'<p style="margin:0;color:var(--mut);font-size:14px">Stacked bar comparison by status across all departments.</p></div>'
@@ -2451,7 +2492,7 @@ function restoreDetailDraft(){
  try{var raw=sessionStorage.getItem(draftKey("detail",cur));if(!raw)return;
  var vals=JSON.parse(raw);if(vals._editing&&canEditNow(cur_())&&!inlineEditing){inlineEditing=true;dr()}
  Object.keys(vals).forEach(function(id){var el=g(id);if(el&&id!=="_editing")el.value=vals[id]});
- var db=document.querySelector("#dr .db");if(db){var msg=document.createElement("div");msg.className="notice-ok";msg.textContent="Unsaved draft restored from this browser tab. Submit or save to record it in SharePoint.";db.prepend(msg)}
+ 
  }catch(err){console.warn("Could not restore draft",err)}
 }
 function clearDetailDraft(){if(cur)try{sessionStorage.removeItem(draftKey("detail",cur))}catch(err){}}
@@ -2489,8 +2530,7 @@ function dr(){
 
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
  var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]).reverse();
- var LH=function(a,em,c){return'<div class="tl'+(c?" "+c:"")+'">'+(a.length?a.map(function(l){return'<div><div class="tl-h"><b>'+e(l.a||"-")+'</b><span class="tl-d"> · '+e(l.d||"-")+'</span></div><div class="tl-m">'+e(l.n||"")+'</div><div class="tl-t">'+e(l.m||"Update")+(l.s?' · '+e(l.s):'')+'</div></div>'}).join(""):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
-
+ var LH=function(a,em,c){return '<div class="tl'+(c?' '+c:'')+'">'+(a.length?a.map(function(l){var label=readableActivity(l);return '<div><div class="tl-h"><b>'+e(label)+'</b><span class="tl-d"> · '+e(l.d||'-')+'</span></div><div class="tl-m">'+e(l.n||'')+'</div><div class="tl-t">By '+e(l.a||'-')+'</div></div>'}).join(''):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
  var hasExt=(r.ex||0)>0;
  var secNum=1;
  var html='';
@@ -2577,7 +2617,7 @@ function dr(){
  if(ad&&!locked){
   sec2Badge=issued
    ?'<span style="font-size:11.5px;font-weight:700;color:var(--mut);background:var(--soft);border:1px solid var(--bd);padding:2px 9px;border-radius:99px">Locked (Issued to Department)</span>'
-   :'<span style="font-size:11.5px;font-weight:700;color:var(--g4);background:var(--g3);border:1px solid #c5e0a8;padding:2px 9px;border-radius:99px">Editable before Issue</span>';
+   :'<span style="font-size:11.5px;font-weight:700;color:var(--g4);background:var(--g3);border:1px solid #BFE3CF;padding:2px 9px;border-radius:99px">Editable before Issue</span>';
  }
  var titleEditRow=canEditSec2
   ?'<h4 style="margin-top:0">Audit Title</h4><input class="in" id="ed_t" value="'+e(r.t)+'" style="margin-bottom:10px;font-weight:700">'
@@ -2615,41 +2655,26 @@ function dr(){
   +'<h4>IAD Remarks</h4>'+rmBody
  +'</div>';
 
- var cmts=all.filter(isCmt),trail=all.filter(function(l){return!isCmt(l)}),cmtHtml='<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:10px"><b style="font-size:13px">Comments ('+cmts.length+')</b>'+LH(cmts,"No comments yet.")+'</div>';
- if(ad){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl">Note</label><input class="in" id="inX" placeholder="Enter note…"></div></div>'
-  +cmtHtml+'</div>';
- }else if(hodIt&&!locked){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding…"><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
-  +cmtHtml+'</div>';
- }else if(hod&&!locked){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Type your comment here. It is saved to the audit trail when you Reject & Return to IAD Admin (required) or Approve &amp; Resolve (optional)."></textarea>'
-  +cmtHtml+'</div>';
- }else if(usr&&!locked){
-  html+='<div class="sec-card">'
-   +'<div class="sec-title"><span>'+(secNum++)+'. Monthly Progress Update</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'
-   +'<h4 class="h4-first">Post an update <small>(optional attachment below)</small></h4>'
+ var cmts=all.filter(isCmt),progress=all.filter(isProgress);
+ // Include ALL recorded events in the full audit trail, including comments and progress.
+ var comments=all.filter(function(l){return isCmt(l)||/rejected by head of iad/i.test(String(l.m||""))&&!!commentText(l)}).map(function(l){if(isCmt(l))return l;return Object.assign({},l,{n:commentText(l),m:"Head of IAD Comment"})});
+ // All roles see the same histories. Only authorised roles see input controls.
+ html+='<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+comments.length+' comment(s)</span></div>';
+ if(ad&&!locked)html+='<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl">Note</label><input class="in" id="inX" placeholder="Enter IAD comment..."></div></div>';
+ if((hod||hodIt)&&!locked)html+='<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" placeholder="Enter your comment..."></textarea>'+(hodIt?'<button class="btn" type="button" onclick="postHodComment()">Add Comment</button>':'');
+ html+=LH(comments,"No comments yet.")+'</div>';
+ html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>';
+ if(usr&&!locked){
+  html+='<h4 class="h4-first">Submit progress</h4>'
    +'<div class="row" style="margin-top:0"><div><label class="fl">Reporting month</label><select class="in" id="lm">'+monthOpts()+'</select></div><div><label class="fl">Progress status</label><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div></div>'
-   +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones…"></textarea></div>'
-  +'<h4>Supporting Evidence (your links) · '+usrAt.length+' link(s)</h4>'+evUser
-  +'<p class="progress-hint">Your update and link are saved together when you click Submit Update.</p></div>'
-  +'<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+cmts.length+' comment(s)</span></div>'+LH(cmts,"No comments yet.")+'</div>';
- }else{
-  html+='<div class="sec-card"><div class="sec-title"><span>'+(secNum++)+'. Discussion &amp; Activity</span>'+'<span class="cnt">'+cmts.length+' comment'+(cmts.length===1?'':'s')+'</span>'+'</div>'+LH(cmts,"No comments yet.")+'</div>';
+   +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones..."></textarea></div>'
+   +'<h4>Supporting Evidence (your links) · '+usrAt.length+' link(s)</h4>'+evUser
+   +'<p class="progress-hint">Your progress and evidence are saved when you click Submit Update.</p>';
  }
-
- 
- html+='<div class="sec-card">'
-  +'<div class="sec-title" id="secTrail"><span>'+(secNum++)+'. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'
-  +LH(trail,"No audit trail events recorded yet.","sys")
- +'</div>';
-
+ html+='<h4>Progress history</h4>'+LH(progress,"No progress updates submitted yet.")+'</div>';
+ html+='<div class="sec-card"><div class="sec-title" id="secTrail"><span>4. Full Audit Trail &amp; Updates</span><span class="cnt">'+all.length+' record(s)</span></div>'
+  +'<p class="progress-hint" style="margin-bottom:14px">Complete history of finding changes, comments, progress, approvals and decisions.</p>'
+  +LH(all,"No audit activities recorded yet.","sys")+'</div>';
  var leftBtns=[];
  if(ad&&!locked){
   leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
@@ -2675,8 +2700,8 @@ function dr(){
          +'</div>';
 
  var stg=isPrivilegedViewer()?stageBadgeHtml(r):"";
- var lvl=riskLv(r),riskTxt='<span class="dot" style="background:'+(lvl==="High"?"#b91c1c":lvl==="Medium"?"#d97706":"#51920A")+'"></span>'+lvl+' ('+String(r.lk||"-").charAt(0)+'/'+String(r.im||"-").charAt(0)+')';
- g("dr").innerHTML='<div class="dh"><div class="dh-main"><div class="dh-id">'+e(r.id)+'</div><div class="dh-t'+(String(r.t||"").length>60?' long':'')+'">'+e(r.t)+'</div><div class="dh-s">'+pill(r.st)+(locked?'<span class="lockchip"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked for Editing</span>':'')+stg+'</div></div>'
+ var lvl=riskLv(r),riskTxt='<span class="dot" style="background:'+(lvl==="High"?"#b91c1c":lvl==="Medium"?"#d97706":"#1B8754")+'"></span>'+lvl+' ('+String(r.lk||"-").charAt(0)+'/'+String(r.im||"-").charAt(0)+')';
+ g("dr").innerHTML='<div class="dh"><div class="dh-main"><div class="dh-t">'+e(r.id)+': '+e(r.t)+'</div><div class="dh-s">'+pill(r.st)+(locked?'<span class="lockchip"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked for Editing</span>':'')+stg+'</div></div>'
   +'<div class="dh-side">'
   +'<button class="btn" type="button" onclick="dlpdf()">'+SVG.dl+' Download PDF Report</button>'
   +'<button class="btn" type="button" onclick="viewHistory()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg> View History</button>'
