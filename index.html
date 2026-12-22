@@ -2125,13 +2125,13 @@ async function add(){
   var lk0=g("nLink")?g("nLink").value.trim():"";
   if(lk0){if(!/^https:\/\//i.test(lk0)){toast("Please paste a valid SharePoint https:// link");return}r.at=(r.at||[]).concat([{n:lk0.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:lk0}])}
   var deps=depVal.split(/\s*;\s*/).filter(Boolean),ems=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0}),combos=[];
-  deps.forEach(function(d){(ems.length?ems:[""]).forEach(function(m){combos.push([d,m])})});
-  if(combos.length>1&&!confirm("This will create "+combos.length+" separate findings (one per department and owner email). Each is tracked and closed on its own. Continue?"))return;
+  deps.forEach(function(d){combos.push([d,""])});
+  if(combos.length>1&&!confirm("This will create "+combos.length+" separate findings (one per department). Every owner email you entered is added to each finding. Each finding is tracked and closed on its own. Continue?"))return;
   var base=r,firstRec=null;
   for(var ci=0;ci<combos.length;ci++){
    var x=ci===0?base:JSON.parse(JSON.stringify(base));
    if(ci>0)x.id=nextId();
-   x.dep=combos[ci][0];if(ems.length)x.oe=combos[ci][1];if(combos.length>1&&ems.length>1)x.own=combos[ci][1];
+   x.dep=combos[ci][0];
    x.rv="Draft";x.mk=U.email;x.ex=0;
    x.lg=[{m:"Workflow",s:"Draft",n:"Finding saved by Auditor ("+U.name+") prior to IAD Check.",a:U.name,d:stamp()}];
    if(!(await spCreate(x)))return;
@@ -2446,7 +2446,7 @@ function rd(){
  if(isUserRole()){
   var si=g("scopeInfo");if(!si){si=document.createElement("div");si.id="scopeInfo";g("tb").closest(".tw").insertAdjacentElement("beforebegin",si)}
   var pn=L.filter(function(r){return myScope(r)==="personal"}).length;
-  si.innerHTML='<div style="padding:10px 16px;font-size:13px;color:var(--mut)">Showing <b>'+L.length+'</b> findings assigned to you (as responsible party or owner email).</div>';
+  si.innerHTML='<div style="padding:10px 16px;font-size:13px;color:var(--mut)">Showing <b>'+L.length+'</b> findings where you are listed as owner or responsible party.</div>';
  }
  var pgEl=g("pg");if(!pgEl){pgEl=document.createElement("div");pgEl.id="pg";g("tb").closest(".tw").insertAdjacentElement("afterend",pgEl)}
  var ch=function(pts){return'<svg class="ico" viewBox="0 0 24 24"><polyline points="'+pts+'"/></svg>'};
