@@ -827,6 +827,38 @@ body{font-weight:500;letter-spacing:0}
 .dh-t{line-height:1.32!important;letter-spacing:.012em;text-wrap:balance;max-width:880px;padding:2px 0}
 .dh-t.long{font-size:clamp(17px,1.5vw,21px)!important;line-height:1.4!important}
 .dh-s{margin-top:14px!important;row-gap:8px}
+/* ===== Detailed history and evidence spacing ===== */
+.history-timeline.tl{padding:0 0 0 26px!important;margin:8px 0 0!important}
+.history-timeline.tl:before{top:9px;bottom:8px;left:5px;width:2px;background:#dce3ea}
+.history-timeline.tl>.tl-entry{padding:0 0 22px!important;min-width:0}
+.history-timeline.tl>.tl-entry:last-child{padding-bottom:0!important}
+.history-timeline.tl>.tl-entry:before{left:-26px!important;top:5px!important;width:12px!important;height:12px!important;border:0!important;background:var(--navy)!important;z-index:1}
+.history-timeline.tl.sys>.tl-entry:before,.history-timeline.tl>.tl-unlinked:before{background:#fff!important;border:2px solid #9AA9B6!important}
+.history-timeline .tl-h{gap:3px 7px;line-height:1.45}
+.history-timeline .tl-d{line-height:1.45;font-weight:500}
+.history-timeline .tl-m{margin:5px 0 0!important;line-height:1.55;overflow-wrap:anywhere}
+.history-timeline .tl-context{margin-top:5px;line-height:1.45}
+.history-timeline .tl-t{margin-top:6px;font-size:12.5px;line-height:1.45}
+.history-timeline .tl-unlinked-note{font-size:12px;font-weight:500}
+.entry-evidence{margin:12px 0 2px;min-width:0}
+.entry-evidence-label{font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:8px}
+.entry-evidence-label span{font-weight:500;color:var(--mut)}
+.att-main{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:0}
+.att-main>.ico{flex:none}
+.att-info{min-width:0}
+.att-name{display:block;overflow-wrap:anywhere;word-break:break-word}
+.att-actions{display:flex;flex:none;gap:8px;align-items:center}
+.history-timeline .entry-evidence .att{display:flex;gap:12px;margin:0 0 8px;padding:12px 14px;align-items:center;flex-wrap:wrap;border:1px solid #dce3ea;border-radius:10px;background:#f1f5f9!important}
+.history-timeline .entry-evidence .att:last-child{margin-bottom:0}
+.history-timeline .entry-evidence .att-name{font-size:13px;line-height:1.45}
+.history-timeline .entry-evidence .id{margin-top:3px;font-size:12px}
+.history-timeline .entry-evidence .att-actions .btn{min-height:34px;padding:7px 10px;white-space:nowrap}
+@media(max-width:600px){
+ .history-timeline.tl{padding-left:22px!important}
+ .history-timeline.tl>.tl-entry:before{left:-22px!important}
+ .history-timeline .entry-evidence .att{padding:10px 12px;gap:10px}
+ .history-timeline .entry-evidence .att-main{flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -1279,6 +1311,17 @@ function actorName(l){return String(l&&l.a||l&&l.byEmail||"").trim()||"Name not 
 function activityLine(l){
  var title=trailTitle(l),actor=actorName(l);
  return title+(/ by Head of /i.test(title)?" — ":" by ")+actor;
+}
+function auditDetail(l){
+ var note=String(l&&l.n||"");
+ // A decision is still a workflow action; only its feedback text belongs in Comments.
+ if(commentFromDecision(l))note=note.replace(/\s*Comment:\s*[\s\S]*$/i,"").trim();
+ return note;
+}
+function auditActor(l){
+ var name=actorName(l),email=String(l&&l.byEmail||"").trim();
+ if(/admin edit|iad edit/i.test(String(l&&l.m||""))&&email&&name.toLowerCase().indexOf(email.toLowerCase())<0)return name+" ("+email+")";
+ return name;
 }
 function newEntry(m,status,n){
  var id=(typeof crypto!=="undefined"&&typeof crypto.randomUUID==="function")?crypto.randomUUID():"activity-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
@@ -2577,21 +2620,37 @@ function dr(){
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
  var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]).reverse();
  var groups=evidenceGroups(r,all);
- var LH=function(a,em,summary){
-  if(!a.length)return '<div class="history-empty">'+e(em)+'</div>';
-  return '<div class="tl'+(summary?' sys audit-trail':'')+'">'+a.map(function(l){
-   var context="";
-   if(!summary){
+ var linkCount=function(n){return n+" "+(n===1?"link":"links")};
+ var evidenceBlock=function(links,label,showLabel){
+  if(!links.length)return "";
+  return '<div class="entry-evidence">'+(showLabel===false?"":'<div class="entry-evidence-label">'+e(label)+' <span>· '+linkCount(links.length)+'</span></div>')+listHtml(links,"")+'</div>';
+ };
+ var LH=function(a,em,auditMode,unlinked,label){
+  var old=unlinked||[];
+  if(!a.length&&!old.length)return '<div class="history-empty">'+e(em)+'</div>';
+  var items=a.map(function(l){
+   var context="",title=activityLine(l);
+   if(!auditMode){
     if(isProgress(l)&&l.s)context+='<div class="tl-context">'+e(l.s)+'</div>';
     if(l.n)context+='<div class="tl-m">'+e(l.n)+'</div>';
     var links=groups.linked.get(l.entryId)||[];
-    if(links.length)context+='<div class="entry-evidence"><div class="entry-evidence-label">'+(isProgress(l)?"Evidence from Department": "Supporting Evidence")+' · '+links.length+' link(s)</div>'+listHtml(links,"")+'</div>';
-   }else if(!isProgress(l)&&!isCmt(l)&&!commentFromDecision(l)&&/admin edit|iad edit|extension/i.test(String(l.m||""))&&l.n){
-    // Preserve unique field-change and extension details, but never duplicate progress or comments.
-    context+='<div class="tl-m">'+e(l.n)+'</div>';
+    context+=evidenceBlock(links,isProgress(l)?"Evidence from Department":"Supporting Evidence",true);
+   }else if(!isProgress(l)&&!isCmt(l)){
+    // Restore the detailed audit style for all other events (workflow, edits,
+    // approval, return, deadline extension, import and evidence removal).
+    title=trailTitle(l);
+    var note=auditDetail(l);
+    if(note)context+='<div class="tl-m">'+e(note)+'</div>';
+    context+='<div class="tl-t">'+e(auditActor(l))+'</div>';
    }
-   return '<div><div class="tl-h"><b>'+e(activityLine(l))+'</b><span class="tl-d">'+e(l.d||"Date not recorded")+'</span></div>'+context+'</div>';
-  }).join("")+'</div>';
+   return '<div class="tl-entry"><div class="tl-h"><b>'+e(title)+'</b><span class="tl-d">· '+e(l.d||"Date not recorded")+'</span></div>'+context+'</div>';
+  }).join("");
+  if(old.length){
+   // Legacy/orphaned links get their own timeline node, never an invented
+   // association with an individual comment or progress update.
+   items+='<div class="tl-entry tl-unlinked"><div class="tl-h"><b>'+e(label)+'</b><span class="tl-d">· '+linkCount(old.length)+'</span></div><div class="tl-context tl-unlinked-note">Original update not recorded.</div>'+evidenceBlock(old,label,false)+'</div>';
+  }
+  return '<div class="tl history-timeline'+(auditMode?' sys audit-trail':'')+'">'+items+'</div>';
  };
  var hasExt=(r.ex||0)>0;
  var secNum=1;
@@ -2699,14 +2758,12 @@ function dr(){
  var attRow=function(a,i){
     var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
     var canRemoveLink=ad&&!locked||(usr&&!locked&&String(a.addedRole||"").toUpperCase()==="USER"&&String(a.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
-    return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove link" onclick="da('+i+')">'+SVG.close+'</button>':'')+'</div></div>';
+    return'<div class="att"><div class="att-main">'+SVG.link+'<div class="att-info"><b class="att-name" title="'+e(a.url||a.n||"")+'">'+e(a.n||a.url||"Supporting document")+'</b><div class="id">'+e(a.ms||"SharePoint")+(a.d?' · '+e(a.d):'')+'</div></div></div><div class="att-actions"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove link" aria-label="Remove evidence link" onclick="da('+i+')">'+SVG.close+'</button>':'')+'</div></div>';
  };
  var admAt=groups.iad,usrAt=groups.department;
  var listHtml=function(arr,empty){return arr.map(function(x){return attRow(x[0],x[1])}).join("")||(empty?'<div class="history-empty">'+e(empty)+'</div>':"")};
  var inputRow='<div class="row" style="margin-top:0"><input class="in" id="lu" type="url" placeholder="Optional: paste SharePoint link"></div>';
  var evAdmin=(canModifyAtt?inputRow+'<div style="margin-top:8px"><button class="btn" type="button" onclick="saveAdminInline(\'document\')">Save Supporting Document</button></div>':'')+listHtml(admAt,"No supporting documents from IAD yet.");
- var legacyDepartment=usrAt.length?'<h4>Earlier Evidence from Department · '+usrAt.length+' link(s)</h4><p class="progress-hint">These existing links are not associated with a specific progress update.</p>'+listHtml(usrAt,""):"";
- var legacyFeedback=groups.unlinkedFeedback.length?'<h4>Unlinked Feedback Evidence</h4>'+listHtml(groups.unlinkedFeedback,""):"";
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Finding Information</span>'+sec2Badge+'</div>'
   +titleEditRow
@@ -2718,8 +2775,8 @@ function dr(){
 
    var progress=all.filter(isProgress),trail=all.concat(synTrail(r,all));
    var comments=all.filter(function(l){return isCmt(l)||!!commentFromDecision(l)}).map(function(l){return isCmt(l)?l:Object.assign({},l,{m:"Head of IAD Comment",s:"Comment",n:commentFromDecision(l)})});
-   var commentHistory=LH(comments,"No comments yet.")+legacyFeedback;
-   var progressHistory=LH(progress,"No progress updates yet.")+legacyDepartment;
+   var commentHistory=LH(comments,"No comments yet.",false,groups.unlinkedFeedback,"Earlier IAD Evidence");
+   var progressHistory=LH(progress,"No progress updates yet.",false,usrAt,"Earlier Evidence from Department");
    var commentCard='<div class="sec-card"><div class="sec-title"><span>'+(ad&&!locked||hod&&!locked||hodIt&&!locked?"Add IAD Comment":"Comments &amp; IAD Feedback")+'</span><span class="cnt">'+comments.length+' comment(s)</span></div>';
    if(ad&&!locked){
     commentCard+='<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl" for="inT">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl" for="inX">Note</label><textarea class="in" id="inX" rows="3" placeholder="Enter note..."></textarea></div></div>'
