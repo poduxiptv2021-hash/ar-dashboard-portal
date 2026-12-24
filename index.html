@@ -1173,14 +1173,14 @@ var CFG={USERS_LIST_URL:"",
  F_DELETE_AUDIT:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/aab0f27fe3b34e0ea453d84e73d183f6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Gyca5_PdVuvvNxK8zD6-my9NeppS8ng1NSmv9I4zucE",
  F_LOAD_AUDITS:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/13/workflows/9f307d1051824ed995418800e63e1b6d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ecF8GXONXCPn1bMlhJqisMsALTP6Y8KSjBHy2JBXxns",
  F_UPLOAD_EVIDENCE:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/01/workflows/b1f92876fa874fa09f2b7c2ee265a804/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=h3bVow3X8zu6B4kBPQ35ZFKm2k8Tj88mAj_AE7N-Pfc",
- IA_PIC_EMAIL:"maslinda@phb.com.my",
- IA_BOSS_EMAIL:"yusrisuhaimi@phb.com.my",
+ IA_PIC_EMAIL:"haliza@phb.com.my",
+ IA_BOSS_EMAIL:"haliza@phb.com.my",
  FLOW_AUTH:"url",
  F_SUBMIT_IAD_CHECK:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/22/workflows/9f24bf36c14b41b4a8d9257b1d3f4f4a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6LFm6KOpN3gnJAri7Gton9QmppDPyeiPZzl-LclmqrA",
  F_ISSUE_DEPARTMENT:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/f70eded5dbe5411da01a11c5304a8e54/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T_Str5Jtm1HDw9Qnwb6dGuK0WN5ECDKYJgUFX5FuXUQ",
  F_SUBMIT_CLOSURE:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/03/workflows/01b26242a84c44faac0019b07b0794fd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=B3kl8_z0rTMXJCTNLc8KnhNtk5PQLDh-NFaC95BXA3E"
 };
-var FM={id:"AuditID",t:"Title",cy:"AuditCycle",dep:"Department",own:"ResponsibleParty",dl:"Deadline",due:"DueDate",st:"Status",lk:"Likelihood",im:"Impact",iss:"OpenIssues",rec:"Recommendations",rm:"IADRemarks",hist:"IsHistorical",lg:"MonthlyLog",oe:"OwnerEmail",ap:"ApprovalStage",rv:"ReviewStage",mk:"MakerEmail",ex:"ExtensionCount",at:"EvidenceLinks",cr:"Created"};
+var FM={id:"AuditID",t:"Title",cy:"AuditCycle",dep:"Department",own:"ResponsibleParty",dl:"Deadline",due:"DueDate",st:"Status",lk:"Likelihood",im:"Impact",iss:"OpenIssues",rec:"Recommendations",rm:"IADRemarks",hist:"IsHistorical",lg:"MonthlyLog",oe:"OwnerEmail",ap:"ApprovalStage",rv:"ReviewStage",mk:"MakerEmail",ex:"ExtensionCount",at:"EvidenceLinks",cr:"Created",ck:"IADCheckerEmail"};
 var REQ=["TENANT_ID","CLIENT_ID","SP_SITE_ID","LIST_AUDIT_ID","F_GET_USER_ROLE"],U=null,MS=null;
 
 var DEPTS = [
@@ -1627,6 +1627,7 @@ async function wf(a){
  }
 
  r[T.field]=T.value;
+ if(a==="iad_approve_issue"||a==="reissue")r.ck=(U&&U.email)||"";
  if(a==="return_hod")r.st="Rejected";
  if(a==="cl_ia")r.st="Awaiting Closure Approval";
  if(a==="submit_review"&&r.st!=="Closed"){r.st="Open";r.hist=false;}
@@ -1642,7 +1643,7 @@ async function wf(a){
     recipientEmail:String(T.recipientEmail||""),
     notificationSubject:"[Audit "+r.id+"] "+T.note,
     notificationMessage:T.note,
-    submittedBy:who
+    submittedBy:who,submittedByEmail:String((U&&U.email)||""),iadCheckerEmail:String(r.ck||""),makerEmail:String(r.mk||"")
    }));
   }else if(T.flow==="SUBMIT_CLOSURE"){
    var closurePayload=Object.assign({},payload(r,"submit_closure"),{
@@ -1651,7 +1652,7 @@ async function wf(a){
     hodEmail:String(hodEmail||""),
     notificationSubject:"[Audit "+r.id+"] Closure Approval Required: "+r.t,
     notificationMessage:T.note,
-    submittedBy:who
+    submittedBy:who,submittedByEmail:String((U&&U.email)||""),iadCheckerEmail:String(r.ck||""),makerEmail:String(r.mk||"")
    });
    await callFlow("SUBMIT_CLOSURE",closurePayload);
   }else if(T.flow==="ISSUE_DEPARTMENT"){
@@ -1667,7 +1668,7 @@ async function wf(a){
     reviewStage:String(r.rv||""),
     status:String(r.st||""),
     monthlyLog:JSON.stringify(r.lg||[]),
-    submittedBy:String(who||"")
+    submittedBy:String(who||""),submittedByEmail:String((U&&U.email)||""),iadCheckerEmail:String(r.ck||""),makerEmail:String(r.mk||"")
    });
   }else{
    await callFlow("UPDATE_AUDIT",Object.assign({},payload(r,a==="hod_it_approve"?"hod_it_approve":"workflow"),{
@@ -1675,7 +1676,7 @@ async function wf(a){
     recipientEmail:String(T.recipientEmail||""),
     notificationSubject:"[Audit "+r.id+"] "+T.note,
     notificationMessage:T.note,
-    submittedBy:who
+    submittedBy:who,submittedByEmail:String((U&&U.email)||""),iadCheckerEmail:String(r.ck||""),makerEmail:String(r.mk||"")
    }));
 
   }
@@ -1979,15 +1980,15 @@ function toItem(r){
  if(rawSpId&&typeof rawSpId==="object"&&rawSpId.Value!==undefined)rawSpId=rawSpId.Value;
  var rid=rawSpId!=null?String(rawSpId).trim():"";
  var aid=r[FM.id]||(r.fields&&r.fields[FM.id])||(r.id!=null&&!/^\d+$/.test(String(r.id).trim())?r.id:"")||r.auditId||"";
- var st=String(p("st")||"Open"),o={spId:rid,id:String(aid)||("SP-"+(rid||"NEW")),t:p("t")||"",cy:p("cy")||"-",dep:p("dep")||"",own:p("own")||"-",oe:p("oe")||"",dl:p("dl")||"-",due:normDue(p("due")),st:st,lk:p("lk")||"Medium",im:p("im")||"Medium",iss:p("iss")||"-",rec:p("rec")||"-",rm:p("rm")||"-",ap:p("ap")||"",rv:p("rv")||"",mk:p("mk")||"",ex:Number(p("ex"))||0,cr:p("cr")||"",lg:[],at:[]};
+ var st=String(p("st")||"Open"),o={spId:rid,id:String(aid)||("SP-"+(rid||"NEW")),t:p("t")||"",cy:p("cy")||"-",dep:p("dep")||"",own:p("own")||"-",oe:p("oe")||"",dl:p("dl")||"-",due:normDue(p("due")),st:st,lk:p("lk")||"Medium",im:p("im")||"Medium",iss:p("iss")||"-",rec:p("rec")||"-",rm:p("rm")||"-",ap:p("ap")||"",rv:p("rv")||"",mk:p("mk")||"",ex:Number(p("ex"))||0,cr:p("cr")||"",ck:p("ck")||"",lg:[],at:[]};
  var h=p("hist");o.hist=h===true||h==="true"||h==="Yes"||st==="Closed";
  ["lg","at"].forEach(function(k){var v=p(k);if(Array.isArray(v))o[k]=v;else{try{var j=JSON.parse(v||"[]");o[k]=Array.isArray(j)?j:[]}catch(x){o[k]=[]}}});
  return o;
 }
 
 function payload(r,action){
- var o={action:action,spId:r.spId||"",auditId:r.id,id:r.id,t:r.t,cy:r.cy,dep:r.dep,own:r.own,oe:r.oe||"",dl:r.dl,due:r.due||"",st:r.st,lk:r.lk,im:r.im,iss:r.iss,rec:r.rec,rm:r.rm,hist:!!r.hist,ap:r.ap||"",rv:r.rv||"",mk:r.mk||"",ex:r.ex||0,lg:JSON.stringify(r.lg||[]),at:JSON.stringify(r.at||[]),by:U&&U.email},f={};
- var L={title:r.t,cycle:r.cy,department:r.dep,owner:r.own,deadline:r.dl,dueDate:r.due||"",status:r.st,likelihood:r.lk,impact:r.im,openIssues:r.iss,recommendations:r.rec,iadRemarks:r.rm,ownerEmail:r.oe||"",makerEmail:r.mk||"",approvalStage:r.ap||"",reviewStage:r.rv||"",extensionCount:r.ex||0,isHistorical:!!r.hist,monthlyLog:o.lg,evidenceLinks:o.at};
+ var o={action:action,spId:r.spId||"",auditId:r.id,id:r.id,t:r.t,cy:r.cy,dep:r.dep,own:r.own,oe:r.oe||"",dl:r.dl,due:r.due||"",st:r.st,lk:r.lk,im:r.im,iss:r.iss,rec:r.rec,rm:r.rm,hist:!!r.hist,ap:r.ap||"",rv:r.rv||"",mk:r.mk||"",ck:r.ck||"",ex:r.ex||0,lg:JSON.stringify(r.lg||[]),at:JSON.stringify(r.at||[]),by:U&&U.email},f={};
+ var L={title:r.t,cycle:r.cy,department:r.dep,owner:r.own,deadline:r.dl,dueDate:r.due||"",status:r.st,likelihood:r.lk,impact:r.im,openIssues:r.iss,recommendations:r.rec,iadRemarks:r.rm,ownerEmail:r.oe||"",makerEmail:r.mk||"",iadCheckerEmail:r.ck||"",approvalStage:r.ap||"",reviewStage:r.rv||"",extensionCount:r.ex||0,isHistorical:!!r.hist,monthlyLog:o.lg,evidenceLinks:o.at};
  for(var q in L)o[q]=L[q];for(var k in FM)f[FM[k]]=o[k];o.fields=f;return o;
 }
 
