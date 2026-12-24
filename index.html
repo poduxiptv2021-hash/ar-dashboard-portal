@@ -839,6 +839,8 @@ body{font-weight:500;letter-spacing:0}
 .history-timeline .tl-m{margin:5px 0 0!important;line-height:1.55;overflow-wrap:anywhere}
 .history-timeline .tl-context{margin-top:5px;line-height:1.45}
 .history-timeline .tl-t{margin-top:6px;font-size:12.5px;line-height:1.45}
+.history-timeline .tl-update-email{margin-top:5px;overflow-wrap:anywhere}
+.history-timeline .tl-email-missing{color:var(--mut)!important;font-weight:500}
 .history-timeline .tl-unlinked-note{font-size:12px;font-weight:500}
 .entry-evidence{margin:12px 0 2px;min-width:0}
 .entry-evidence-label{font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:8px}
@@ -1303,11 +1305,87 @@ function trailTitle(l){var m=String(l&&l.m||""),n=String(l&&l.n||""),st=String(l
 function fmtIso(v){var d=new Date(v);return isNaN(d)?"Date not recorded":d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true})}
 function synTrail(r,all){
  var out=[],has=function(t){return all.some(function(l){return trailTitle(l)===t})},imp=all.some(function(l){return/import/i.test(String(l&&l.m||""))});
- if(isIssuedToDept(r)&&!has("Finding issued to department"))out.push({m:"Workflow",s:"Issued To Department",n:"Finding issued to department by IAD.",a:r.ck||"",d:"Date not recorded"});
- if(!has("Finding created as draft")&&!imp)out.push({m:"Workflow",s:"Draft",n:"Finding created as draft by IAD / Admin.",a:r.mk||"",d:r.cr?fmtIso(r.cr):"Date not recorded"});
+ if(isIssuedToDept(r)&&!has("Finding issued to department"))out.push({m:"Workflow",s:"Issued To Department",n:"Finding issued to department by IAD.",a:r.ckName||r.ck||"",byEmail:r.ck||"",d:"Date not recorded"});
+ if(!has("Finding created as draft")&&!imp)out.push({m:"Workflow",s:"Draft",n:"Finding created as draft by IAD / Admin.",a:r.mkName||r.mk||"",byEmail:r.mk||"",d:r.cr?fmtIso(r.cr):"Date not recorded"});
  return out}
 function latestCmt(r){return chronoLogs(Array.isArray(r.lg)?r.lg:[]).filter(isCmt).pop()}
-function actorName(l){return String(l&&l.a||l&&l.byEmail||"").trim()||"Name not recorded"}
+var AUDIT_NAMES=new Map(),AUDIT_NAME_LOOKUPS=new Map();
+function identityEmail(v){
+ var t=String(v==null?"":v).trim().split("|").pop(),m=t.match(/^[^\s@<>(),;]+@[^\s@<>(),;]+\.[^\s@<>(),;]+$/);
+ return m?t.toLowerCase():"";
+}
+function displayIdentity(v){
+ var t=typeof v==="string"?v.trim():"";
+ return t&&!t.includes("@")&&!/^(name not recorded|unknown|undefined|null|-)$/i.test(t)?t:"";
+}
+function auditIdentityEmail(l){
+ var a=String(l&&l.a||"").trim(),m=a.match(/\(([^()]+@[^()]+)\)\s*$/);
+ var stored=l&&[l.byEmail,l.actorEmail,l.submittedByEmail,l.updatedByEmail,l.editedByEmail,l.authorEmail,l.email]||[];
+ return stored.map(identityEmail).find(Boolean)||identityEmail(a)||(m?identityEmail(m[1]):"");
+}
+function rememberAuditName(email,name){
+ email=identityEmail(email);name=displayIdentity(name);
+ if(email&&name)AUDIT_NAMES.set(email,name);
+}
+function rememberAuditNames(r,logs){
+ if(U)rememberAuditName(U.email,U.name);
+ rememberAuditName(r.ck,r.ckName);
+ rememberAuditName(r.mk,r.mkName);
+ logs.forEach(function(l){
+  var a=String(l.a||"").trim(),email=auditIdentityEmail(l),m=a.match(/^(.*?)\s*\([^()]+@[^()]+\)\s*$/);
+  rememberAuditName(email,m?m[1]:a);
+ });
+}
+function actorName(l){
+ var a=String(l&&l.a||"").trim(),email=auditIdentityEmail(l);
+ if((!a||identityEmail(a)||/^(name not recorded|unknown|-)$/i.test(a))&&email)return AUDIT_NAMES.get(email)||email;
+ return a||email||"Name not recorded";
+}
+async function lookupAuditName(email){
+ // Request only an already recorded checker/maker email. Reuse the existing
+ // directory lookup; if the account cannot be resolved, retain its exact email.
+ try{
+  var result=await callFlow("GET_USER_ROLE",{email:email});
+  if(result&&typeof result==="object"){
+   var body=result.body&&typeof result.body==="object"?result.body:result;
+   var returned=identityEmail(body.email||body.Email||body.UserEmail||body.mail);
+   var name=displayIdentity(body.name||body.Name||body.displayName||body.DisplayName||body.Title);
+   if(name&&(!returned||returned===email))return name;
+  }
+ }catch(x){}
+ // Silent Microsoft Graph lookup, only with already granted permissions.
+ try{
+  if(!MS||!MS.getAllAccounts()[0])return "";
+  var token=await MS.acquireTokenSilent({scopes:["User.Read"],account:MS.getAllAccounts()[0]});
+  var res=await fetch("https://graph.microsoft.com/v1.0/users/"+encodeURIComponent(email)+"?$select=displayName,mail,userPrincipalName",{headers:{Authorization:"Bearer "+token.accessToken}});
+  if(res.ok){
+   var prof=await res.json(),ids=[identityEmail(prof.mail),identityEmail(prof.userPrincipalName)];
+   if(ids.includes(email))return displayIdentity(prof.displayName);
+  }
+ }catch(x){}
+ return "";
+}
+function refreshAuditNames(){
+ var root=g("dr");if(!U||!root||typeof root.querySelectorAll!=="function")return;
+ var nodes=Array.from(root.querySelectorAll("[data-audit-email]"));
+ nodes.forEach(function(node){
+  var email=identityEmail(node.getAttribute("data-audit-email"));
+  if(!email)return;
+  function update(name){
+   if(!name||!node.isConnected)return;
+   node.textContent=name+(node.getAttribute("data-show-email")==="true"?" ("+email+")":"");
+  }
+  if(AUDIT_NAMES.has(email)){update(AUDIT_NAMES.get(email));return;}
+  if(!AUDIT_NAME_LOOKUPS.has(email)){
+   var session=U;
+   AUDIT_NAME_LOOKUPS.set(email,lookupAuditName(email).then(function(name){
+    if(U===session&&name)rememberAuditName(email,name);
+    return U===session?name:"";
+   }).catch(function(){return ""}));
+  }
+  AUDIT_NAME_LOOKUPS.get(email).then(update);
+ });
+}
 function activityLine(l){
  var title=trailTitle(l),actor=actorName(l);
  return title+(/ by Head of /i.test(title)?" — ":" by ")+actor;
@@ -1319,8 +1397,8 @@ function auditDetail(l){
  return note;
 }
 function auditActor(l){
- var name=actorName(l),email=String(l&&l.byEmail||"").trim();
- if(/admin edit|iad edit/i.test(String(l&&l.m||""))&&email&&name.toLowerCase().indexOf(email.toLowerCase())<0)return name+" ("+email+")";
+ var name=actorName(l),email=auditIdentityEmail(l);
+ if(email&&name.toLowerCase().indexOf(email.toLowerCase())<0)return name+" ("+email+")";
  return name;
 }
 function newEntry(m,status,n){
@@ -1642,7 +1720,7 @@ async function wf(a){
  if(a==="return_hod"&&!(isHodIadRole()&&isPendingHodIad(r))){toast("Only the Head of IAD can return a finding that is pending approval.");return;}
  if(a==="hod_it_approve"&&!isHodItRole()){toast("Only HOD IT can approve and resolve IT findings.");return;}
 
- var who=(U&&U.name)||"";
+ var who=(U&&(U.name||U.email))||"";
  var firstEmail=String(r.oe||"").split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0}).join(";");
 
  if((a==="iad_approve_issue"||a==="reissue")&&!firstEmail){
@@ -1660,6 +1738,8 @@ async function wf(a){
   ap:r.ap,
   st:r.st,
   hist:r.hist,
+  ck:r.ck,
+  ckName:r.ckName,
   lg:(r.lg||[]).slice()
  };
 
@@ -1723,21 +1803,24 @@ async function wf(a){
 
  if(canEditNow(r)&&inlineEditing){
   var inlChg=applyInlineDomToRecord(r,true);
-  if(inlChg&&inlChg.length){r.lg=r.lg||[];r.lg.push({m:isHodIadRole()?"Head of IAD Edit":"IAD Edit",s:"Details",n:inlChg.join("\n"),a:who,d:stamp()})}
+  if(inlChg&&inlChg.length){r.lg=r.lg||[];r.lg.push(newEntry(isHodIadRole()?"Head of IAD Edit":"IAD Edit","Details",inlChg.join("\n")))}
   if((a==="iad_approve_issue"||a==="reissue"||a==="cl_boss")&&r.oe){
    T.recipientEmail=String(r.oe).split(/[;, ]+/).filter(function(x){return x.indexOf("@")>0}).join(";")||T.recipientEmail;
   }
  }
 
  r[T.field]=T.value;
- if(a==="iad_approve_issue"||a==="reissue")r.ck=(U&&U.email)||"";
+ if(a==="iad_approve_issue"||a==="reissue"){
+  r.ck=(U&&U.email)||"";
+  r.ckName=displayIdentity(who);
+ }
  if(a==="return_hod")r.st="Rejected";
  if(a==="cl_ia")r.st="Awaiting Closure Approval";
  if(a==="submit_review"&&r.st!=="Closed"){r.st="Open";r.hist=false;}
  if(a==="cl_boss"||a==="hod_it_approve"){r.st="Closed";r.hist=true;}
 
  r.lg=r.lg||[];
- r.lg.push({m:a==="hod_it_approve"?"HOD IT Approval":(a==="cl_boss"?"Head of IAD Approval":(a==="return_hod"?"Rejected by Head of IAD":"Workflow")),s:(a==="hod_it_approve"||a==="cl_boss")?"Resolved (Closed)":(a==="return_hod"?"Rejected":(T.value||a)),n:T.note,a:who,d:stamp()});
+ r.lg.push(newEntry(a==="hod_it_approve"?"HOD IT Approval":(a==="cl_boss"?"Head of IAD Approval":(a==="return_hod"?"Rejected by Head of IAD":"Workflow")),(a==="hod_it_approve"||a==="cl_boss")?"Resolved (Closed)":(a==="return_hod"?"Rejected":(T.value||a)),T.note));
  inlineEditing=false;
 
  try{
@@ -1796,6 +1879,8 @@ async function wf(a){
   r.ap=oldValues.ap;
   r.st=oldValues.st;
   r.hist=oldValues.hist;
+  r.ck=oldValues.ck;
+  r.ckName=oldValues.ckName;
   r.lg=oldValues.lg;
   inlineEditing=false;
   rd();dr();
@@ -1835,13 +1920,7 @@ async function extendOverdue(){
  r.dl="Extended ("+newDue+")";
  r.st="Extended";
  r.hist=false;
- r.lg.push({
-  m:"Extension",
-  s:"Extension "+r.ex+" of 3",
-  n:"Due date extended from "+oldDue+" to "+newDue+". Reason: "+reason,
-  a:U.name,
-  d:stamp()
- });
+ r.lg.push(newEntry("Extension","Extension "+r.ex+" of 3","Due date extended from "+oldDue+" to "+newDue+". Reason: "+reason));
 
  var ok=await spUpdate(r,"extension","Due date extended from "+oldDue+" to "+newDue+". Reason: "+reason);
  rd();dr();
@@ -2081,13 +2160,43 @@ async function graph(path,o){o=o||{};var t=await getToken();var r=await fetch("h
 
 function findArr(o,d){d=d||0;if(Array.isArray(o))return o;if(typeof o==="string"){try{return findArr(JSON.parse(o),d+1)}catch(x){return null}}if(o&&typeof o==="object"&&d<4){var ks=["value","body","items","data","results","d"];for(var i=0;i<ks.length;i++){if(o[ks[i]]!==undefined){var a=findArr(o[ks[i]],d+1);if(a)return a}}for(var k in o){var a2=findArr(o[k],d+1);if(a2)return a2}}return null}
 
+function fieldValue(obj,key){
+ if(!obj||!key)return undefined;
+ if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key];
+ var actual=Object.keys(obj).find(function(k){return k.toLowerCase()===String(key).toLowerCase()&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!==""});
+ return actual===undefined?undefined:obj[actual];
+}
+function personField(v){
+ if(Array.isArray(v))v=v[0];
+ if(v&&typeof v==="object"){
+  var email=v.Email||v.EMail||v.email||v.mail||v.UserPrincipalName||v.userPrincipalName||v.Claims||v.claims||v.Value||v.value||"";
+  return {email:identityEmail(email),name:displayIdentity(v.DisplayName||v.displayName||v.Name||v.name||v.Title||"")};
+ }
+ return {email:identityEmail(v),name:""};
+}
 function toItem(r){
- var p=function(k){var v=r[k];if(v==null)v=r[FM[k]];if(v==null&&r.fields)v=r.fields[FM[k]];if(v&&typeof v==="object"&&!Array.isArray(v)&&v.Value!==undefined)v=v.Value;return v};
+ var alias={ck:"iadCheckerEmail",mk:"makerEmail",lg:"monthlyLog",at:"evidenceLinks",rv:"reviewStage",ap:"approvalStage",dep:"department",own:"owner",cy:"cycle",dl:"deadline",due:"dueDate",oe:"ownerEmail",iss:"openIssues",rec:"recommendations",rm:"iadRemarks",hist:"isHistorical",ex:"extensionCount"};
+ var p=function(k){
+  var keys=[k,FM[k],alias[k]],sources=[r,r.fields,r.Fields],v;
+  for(var i=0;i<sources.length;i++)for(var j=0;j<keys.length;j++){
+   v=fieldValue(sources[i],keys[j]);
+   if(v!==undefined&&v!==null&&v!==""){
+    if(k!=="ck"&&k!=="mk"&&v&&typeof v==="object"&&!Array.isArray(v)&&v.Value!==undefined)v=v.Value;
+    return v;
+   }
+  }
+  return undefined;
+ };
  var rawSpId=r.spId!=null?r.spId:(r.ID!=null?r.ID:(r.Id!=null?r.Id:(r.itemId!=null?r.itemId:(r.fields&&(r.fields.ID!=null?r.fields.ID:r.fields.Id))!=null?(r.fields.ID!=null?r.fields.ID:r.fields.Id):(r.id!=null&&/^\d+$/.test(String(r.id).trim())?r.id:""))));
  if(rawSpId&&typeof rawSpId==="object"&&rawSpId.Value!==undefined)rawSpId=rawSpId.Value;
  var rid=rawSpId!=null?String(rawSpId).trim():"";
  var aid=r[FM.id]||(r.fields&&r.fields[FM.id])||(r.id!=null&&!/^\d+$/.test(String(r.id).trim())?r.id:"")||r.auditId||"";
  var st=String(p("st")||"Open"),o={spId:rid,id:String(aid)||("SP-"+(rid||"NEW")),t:p("t")||"",cy:p("cy")||"-",dep:p("dep")||"",own:p("own")||"-",oe:p("oe")||"",dl:p("dl")||"-",due:normDue(p("due")),st:st,lk:p("lk")||"Medium",im:p("im")||"Medium",iss:p("iss")||"-",rec:p("rec")||"-",rm:p("rm")||"-",ap:p("ap")||"",rv:p("rv")||"",mk:p("mk")||"",ex:Number(p("ex"))||0,cr:p("cr")||"",ck:p("ck")||"",lg:[],at:[]};
+ var checker=personField(p("ck")),maker=personField(p("mk"));
+ o.ck=checker.email||String(typeof p("ck")==="string"?p("ck"):"").trim();
+ o.mk=maker.email||String(typeof p("mk")==="string"?p("mk"):"").trim();
+ o.ckName=checker.name||displayIdentity(fieldValue(r,"IADCheckerName")||fieldValue(r.fields,"IADCheckerName")||fieldValue(r.Fields,"IADCheckerName"));
+ o.mkName=maker.name||displayIdentity(fieldValue(r,"MakerName")||fieldValue(r.fields,"MakerName")||fieldValue(r.Fields,"MakerName"));
  var h=p("hist");o.hist=h===true||h==="true"||h==="Yes"||st==="Closed";
  ["lg","at"].forEach(function(k){var v=p(k);if(Array.isArray(v))o[k]=v;else{try{var j=JSON.parse(v||"[]");o[k]=Array.isArray(j)?j:[]}catch(x){o[k]=[]}}});
  return o;
@@ -2241,7 +2350,7 @@ async function add(){
    if(ci>0)x.id=nextId();
    x.dep=combos[ci][0];
    x.rv="Draft";x.mk=U.email;x.ex=0;
-   x.lg=[{m:"Workflow",s:"Draft",n:"Finding saved by Auditor ("+U.name+") prior to IAD Check.",a:U.name,d:stamp()}];
+   x.lg=[newEntry("Workflow","Draft","Finding saved by Auditor ("+U.name+") prior to IAD Check.")];
    if(!(await spCreate(x)))return;
    D.unshift(x);if(ci===0)firstRec=x;
   }
@@ -2249,7 +2358,7 @@ async function add(){
   if(combos.length>1)toast(combos.length+" separate findings created.");
  }else{
   var n0=snap(r),df=[];Object.keys(n0).forEach(function(k){if(String(n0[k]||"")!==String(o0[k]||""))df.push(k+": "+String(o0[k]||"-").slice(0,60)+" → "+String(n0[k]||"-").slice(0,60))});
-  if(df.length)r.lg.push({m:"IAD Edit",s:"Details",n:df.join("\n"),a:U.name,d:stamp()});
+  if(df.length)r.lg.push(newEntry("IAD Edit","Details",df.join("\n")));
   if(!(await spUpdate(r)))return;
  }
  if(r.st==="Closed")setQueueMode("resolved");
@@ -2336,7 +2445,7 @@ async function enter(){
  fillDeps();rd();toast("Signed in successfully");
 }
 
-function logout(){U=null;D=[];cur=null;inlineEditing=false;HOD_IAD_EMAIL="";document.body.classList.remove("auth");hide("ov");g("lgn").style.display="grid";rd()}
+function logout(){U=null;D=[];cur=null;inlineEditing=false;HOD_IAD_EMAIL="";AUDIT_NAMES.clear();AUDIT_NAME_LOOKUPS.clear();document.body.classList.remove("auth");hide("ov");g("lgn").style.display="grid";rd()}
 
 function fillDeps(extra){
  var l=deptList(extra);
@@ -2619,7 +2728,25 @@ function dr(){
 
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
  var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]).reverse();
+ rememberAuditNames(r,all);
+ // CheckerEmail describes the latest issuer. Do not use it to attribute older
+ // issue/reissue records or overwrite an actor actually written to the log.
+ var latestIssue=all.findIndex(function(l){return trailTitle(l)==="Finding issued to department"});
+ if(latestIssue>=0&&r.ck&&!auditIdentityEmail(all[latestIssue])&&!displayIdentity(all[latestIssue].a)){
+  all[latestIssue]=Object.assign({},all[latestIssue],{a:r.ckName||r.ck,byEmail:r.ck});
+ }
  var groups=evidenceGroups(r,all);
+ // A legacy log may have the name but not byEmail. Recover the stored
+ // submitter only from evidence explicitly attached to that same entry.
+ // Current OwnerEmail, maker/checker and signed-in viewer are not substitutes.
+ var updateEmail=function(l){
+  var stored=auditIdentityEmail(l);
+  if(stored)return stored;
+  if(!l.entryId)return "";
+  var linked=groups.linked.get(l.entryId)||[];
+  var emails=Array.from(new Set(linked.map(function(pair){return identityEmail(pair[0].addedBy)}).filter(Boolean)));
+  return emails.length===1?emails[0]:"";
+ };
  var linkCount=function(n){return n+" "+(n===1?"link":"links")};
  var evidenceBlock=function(links,label,showLabel){
   if(!links.length)return "";
@@ -2635,13 +2762,20 @@ function dr(){
     if(l.n)context+='<div class="tl-m">'+e(l.n)+'</div>';
     var links=groups.linked.get(l.entryId)||[];
     context+=evidenceBlock(links,isProgress(l)?"Evidence from Department":"Supporting Evidence",true);
-   }else if(!isProgress(l)&&!isCmt(l)){
+   }else if(isProgress(l)||isCmt(l)){
+    // Keep the action concise, but display the actual submitter email below it.
+    var email=updateEmail(l);
+    context+='<div class="tl-t tl-update-email'+(email?'':' tl-email-missing')+'">'+e(email||"Email not recorded")+'</div>';
+   }else{
     // Restore the detailed audit style for all other events (workflow, edits,
     // approval, return, deadline extension, import and evidence removal).
     title=trailTitle(l);
     var note=auditDetail(l);
     if(note)context+='<div class="tl-m">'+e(note)+'</div>';
-    context+='<div class="tl-t">'+e(auditActor(l))+'</div>';
+    var auditEmail=auditIdentityEmail(l),rawActor=String(l.a||"").trim();
+    var unresolved=auditEmail&&(!rawActor||identityEmail(rawActor)||/^(name not recorded|unknown|-)$/i.test(rawActor));
+    var showEmail=!!auditEmail;
+    context+='<div class="tl-t"'+(unresolved?' data-audit-email="'+e(auditEmail)+'" data-show-email="'+(showEmail?"true":"false")+'"':'')+'>'+e(auditActor(l))+'</div>';
    }
    return '<div class="tl-entry"><div class="tl-h"><b>'+e(title)+'</b><span class="tl-d">· '+e(l.d||"Date not recorded")+'</span></div>'+context+'</div>';
   }).join("");
@@ -2835,6 +2969,7 @@ function dr(){
   +'<div class="dfoot" id="dfootBar">'+foot+'</div>';
 
  var n=g("dr").querySelector(".db");if(n)n.scrollTop=y;
+ refreshAuditNames();
 }
 
 async function upd(m,notificationEvent="update",notificationDetails=""){
@@ -2975,7 +3110,7 @@ async function importXL(){
  for(var i=0;i<xlRows.length;i++){
   var rec=mkRec(xlRows[i]);
   rec.mk=(U&&U.email)||"";
-  rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
+  rec.lg.push(newEntry("Import","Draft","Imported into Audit Register. Ready to Submit for IAD Check."));
   var created=await spCreate(rec,doNotify);
   if(created&&rec.spId){
    D.unshift(rec);successCount++;
@@ -2998,7 +3133,7 @@ async function importManual(){var t=g("hf1").value.trim();if(!t){toast("Title is
  var who=(U&&U.name)||"IAD Admin";
  var rec=mkRec({t:t,cy:g("hf2").value,dep:g("hf3").value,own:g("hf4").value,dl:g("hf5").value,st:g("hf6").value,lk:g("hf7").value,im:g("hf8").value,iss:g("hf9").value,rec:g("hf10").value,rm:g("hf11").value});
  rec.mk=(U&&U.email)||"";
- rec.lg.push({m:"Import",s:"Draft",n:"Imported into Audit Register. Ready to Submit for IAD Check.",a:who,d:stamp()});
+ rec.lg.push(newEntry("Import","Draft","Imported into Audit Register. Ready to Submit for IAD Check."));
  if(!(await spCreate(rec)))return;D.unshift(rec);rd();hide('impM');toast("Manual record saved — ready to Submit for IAD Check");
 }
 
