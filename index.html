@@ -841,6 +841,13 @@ body{font-weight:500;letter-spacing:0}
 .history-timeline .tl-t{margin-top:6px;font-size:12.5px;line-height:1.45}
 .history-timeline .tl-update-email{margin-top:5px;overflow-wrap:anywhere}
 .history-timeline .tl-email-missing{color:var(--mut)!important;font-weight:500}
+.history-timeline .recovery-action{margin-top:7px;min-height:28px;padding:4px 9px;font-size:12px}
+.recovered-label{font-size:12px;font-weight:600;color:var(--mut)}
+.att-recovery{display:flex;flex-direction:column;gap:6px;flex:1 1 100%;min-width:0;border-top:1px solid #dce3ea;padding-top:9px}
+.att-recovery .fl{margin:0}
+.recovery-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recovery-controls .in{flex:1 1 200px;min-width:0;max-width:100%}
+.recovery-controls .btn{flex:none;min-height:34px;white-space:nowrap}
 .history-timeline .tl-unlinked-note{font-size:12px;font-weight:500}
 .entry-evidence{margin:12px 0 2px;min-width:0}
 .entry-evidence-label{font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:8px}
@@ -1300,6 +1307,7 @@ function trailTitle(l){var m=String(l&&l.m||""),n=String(l&&l.n||""),st=String(l
   return "IAD comment added";
  }
  if(/evidence removed/i.test(m))return "Evidence link removed";
+ if(/history recovery/i.test(m))return "Historical record recovered";
  return m||"Audit activity recorded";
 }
 function fmtIso(v){var d=new Date(v);return isNaN(d)?"Date not recorded":d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true})}
@@ -1437,6 +1445,82 @@ function evidenceGroups(r,logs){
   else out.iad.push(pair);
  });
  return out;
+}
+function recoveryDay(value){
+ var v=String(value||"").trim(),iso=v.match(/^(\d{4}-\d{2}-\d{2})/);
+ if(iso)return iso[1];
+ var m=v.match(/(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})/),months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+ if(m){var n=months.indexOf(m[2].toLowerCase());if(n>=0)return m[3]+"-"+String(n+1).padStart(2,"0")+"-"+m[1].padStart(2,"0")}
+ return "";
+}
+function recoveryCandidates(r,kind,item){
+ var date=recoveryDay(item&&item.d);
+ return (r.lg||[]).map(function(l,i){return {log:l,index:i,sameDay:!!date&&recoveryDay(l&&l.d)===date}})
+ .filter(function(x){return !!x.log&&(kind==="department"?isProgress(x.log):isCmt(x.log)||!!commentFromDecision(x.log))})
+ .sort(function(a,b){return Number(b.sameDay)-Number(a.sameDay)||b.index-a.index});
+}
+var recoveringHistory=false;
+function canRecoverHistory(r){
+ if(!canEditNow(r)||!r.spId||recoveringHistory)return false;
+ if(inlineEditing||["lu","inX","commentEvidence","extDueInput","extReasonInput"].some(function(id){return g(id)&&String(g(id).value||"").trim()})){
+  toast("Save or finish your pending edits before recovering earlier history.");return false;
+ }
+ return true;
+}
+function recoveryMetadata(source){
+ return {source:source,confirmedBy:(U&&U.email)||"",confirmedAt:stamp()};
+}
+async function saveHistoricalRecovery(r,before,detail){
+ recoveringHistory=true;
+ try{
+  // Use the already supported update event. Only existing MonthlyLog and
+  // EvidenceLinks JSON strings carry the confirmed recovery metadata.
+  var ok=await spUpdate(r,"update",detail);
+  if(!ok)throw new Error("SharePoint update not confirmed");
+  rd();if(cur===r.id)dr();toast("Confirmed history recovery saved to SharePoint.");return true;
+ }catch(error){
+  Object.keys(r).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(before,k))delete r[k];});
+  Object.keys(before).forEach(function(k){r[k]=before[k]});
+  rd();if(cur===r.id)dr();toast("Recovery was not confirmed. Check Power Automate run history before retrying.");return false;
+ }finally{recoveringHistory=false}
+}
+async function recoverLegacyLink(i,kind){
+ var r=cur_();if(!canRecoverHistory(r))return;
+ var item=(r.at||[])[i],sel=g("recovery-match-"+i);
+ if(!item||!sel||sel.value===""){toast("Choose the original submission first.");return;}
+ var group=evidenceGroups(r,r.lg||[]);
+ var earlier=kind==="department"?group.department:kind==="feedback"?group.unlinkedFeedback:[];
+ if(!earlier.some(function(p){return p[1]===i})){toast("This evidence is already linked or is not part of the earlier history.");return;}
+ var chosen=recoveryCandidates(r,kind,item).find(function(c){return c.index===Number(sel.value)});
+ if(!chosen){toast("The selected submission is no longer available.");return;}
+ var l=chosen.log,who=actorName(l),date=l.d||"Date not recorded";
+ if(!confirm("Confirm that this evidence belongs to the original submission by "+who+" on "+date+". A date match alone is not proof. Only continue if you have verified the original update."))return;
+ var recorded=auditIdentityEmail(l),uploader=identityEmail(item.addedBy),recoverEmail=false;
+ if(!recorded&&uploader){
+  recoverEmail=confirm("Recorded evidence uploader: "+uploader+"\n\nWas this also the original submitter? OK: recover the submitter email as well. Cancel: link the evidence only.");
+ }
+ var before=JSON.parse(JSON.stringify(r));
+ if(!l.entryId)l.entryId=newEntry("History Recovery","Recovery","").entryId;
+ item.logId=l.entryId;
+ item.linkRecovery=recoveryMetadata("Admin-confirmed evidence association");
+ if(recoverEmail){l.byEmail=uploader;l.emailRecovery=recoveryMetadata("Admin-confirmed recorded evidence uploader")}
+ var details="Earlier evidence linked to "+trailTitle(l)+" by "+who+" ("+date+")."+(recoverEmail?" Submitter email recovered from the recorded evidence uploader: "+uploader+".":"");
+ r.lg.push(newEntry("History Recovery","Evidence linked",details));
+ return saveHistoricalRecovery(r,before,details);
+}
+async function recoverLegacyEmail(index){
+ var r=cur_();if(!canRecoverHistory(r))return;
+ var l=(r.lg||[])[index];
+ if(!l||!(isProgress(l)||isCmt(l))||auditIdentityEmail(l)){toast("This entry already has a recorded email or is unavailable.");return;}
+ var email=prompt("Enter the verified original submitter email for "+actorName(l)+" ("+(l.d||"Date not recorded")+"). Check Power Automate run history or the original record first. Do not enter the current owner unless they actually submitted this update.","");
+ if(email===null)return;
+ email=identityEmail(email);
+ if(!email){toast("Please enter a valid verified email address.");return;}
+ if(!confirm("Confirm this is the original submitter's verified email: "+email+"\nThe original name and date will remain unchanged."))return;
+ var before=JSON.parse(JSON.stringify(r)),details="Original submitter email recovered for "+trailTitle(l)+" by "+actorName(l)+" ("+(l.d||"Date not recorded")+"): "+email+".";
+ l.byEmail=email;l.emailRecovery=recoveryMetadata("Admin-confirmed historical email");
+ r.lg.push(newEntry("History Recovery","Email recovered",details));
+ return saveHistoricalRecovery(r,before,details);
 }
 function depsOf(r){return String(r.dep||"").split(/\s*;\s*/).filter(function(x){return x&&x!=="-"})}
 function cs(r){return r.st==="Closed"?"Closed":(r.st==="Overdue"?"Overdue":"Outstanding")}
@@ -2748,11 +2832,11 @@ function dr(){
   return emails.length===1?emails[0]:"";
  };
  var linkCount=function(n){return n+" "+(n===1?"link":"links")};
- var evidenceBlock=function(links,label,showLabel){
+ var evidenceBlock=function(links,label,showLabel,legacyKind){
   if(!links.length)return "";
-  return '<div class="entry-evidence">'+(showLabel===false?"":'<div class="entry-evidence-label">'+e(label)+' <span>· '+linkCount(links.length)+'</span></div>')+listHtml(links,"")+'</div>';
+  return '<div class="entry-evidence">'+(showLabel===false?"":'<div class="entry-evidence-label">'+e(label)+' <span>· '+linkCount(links.length)+'</span></div>')+listHtml(links,"",legacyKind)+'</div>';
  };
- var LH=function(a,em,auditMode,unlinked,label){
+ var LH=function(a,em,auditMode,unlinked,label,legacyKind){
   var old=unlinked||[];
   if(!a.length&&!old.length)return '<div class="history-empty">'+e(em)+'</div>';
   var items=a.map(function(l){
@@ -2765,7 +2849,9 @@ function dr(){
    }else if(isProgress(l)||isCmt(l)){
     // Keep the action concise, but display the actual submitter email below it.
     var email=updateEmail(l);
-    context+='<div class="tl-t tl-update-email'+(email?'':' tl-email-missing')+'">'+e(email||"Email not recorded")+'</div>';
+    var originalIndex=(r.lg||[]).indexOf(l);
+    context+='<div class="tl-t tl-update-email'+(email?'':' tl-email-missing')+'">'+e(email||"Email not recorded")+(l.emailRecovery?' <span class="recovered-label">· Recovered</span>':'')+'</div>';
+    if(!email&&ad&&!locked&&originalIndex>=0)context+='<button class="btn recovery-action" type="button" onclick="recoverLegacyEmail('+originalIndex+')">Recover email</button>';
    }else{
     // Restore the detailed audit style for all other events (workflow, edits,
     // approval, return, deadline extension, import and evidence removal).
@@ -2782,7 +2868,7 @@ function dr(){
   if(old.length){
    // Legacy/orphaned links get their own timeline node, never an invented
    // association with an individual comment or progress update.
-   items+='<div class="tl-entry tl-unlinked"><div class="tl-h"><b>'+e(label)+'</b><span class="tl-d">· '+linkCount(old.length)+'</span></div><div class="tl-context tl-unlinked-note">Original update not recorded.</div>'+evidenceBlock(old,label,false)+'</div>';
+   items+='<div class="tl-entry tl-unlinked"><div class="tl-h"><b>'+e(label)+'</b><span class="tl-d">· '+linkCount(old.length)+'</span></div><div class="tl-context tl-unlinked-note">Original update not recorded.</div>'+evidenceBlock(old,label,false,legacyKind)+'</div>';
   }
   return '<div class="tl history-timeline'+(auditMode?' sys audit-trail':'')+'">'+items+'</div>';
  };
@@ -2889,13 +2975,27 @@ function dr(){
   :'<div class="box" style="white-space:pre-wrap;font-style:italic">'+e(r.rm)+'</div>';
 
  var canModifyAtt=ad&&!locked;
- var attRow=function(a,i){
+ var attRow=function(a,i,legacyKind){
     var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
     var canRemoveLink=ad&&!locked||(usr&&!locked&&String(a.addedRole||"").toUpperCase()==="USER"&&String(a.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
-    return'<div class="att"><div class="att-main">'+SVG.link+'<div class="att-info"><b class="att-name" title="'+e(a.url||a.n||"")+'">'+e(a.n||a.url||"Supporting document")+'</b><div class="id">'+e(a.ms||"SharePoint")+(a.d?' · '+e(a.d):'')+'</div></div></div><div class="att-actions"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove link" aria-label="Remove evidence link" onclick="da('+i+')">'+SVG.close+'</button>':'')+'</div></div>';
+    var uploader=identityEmail(a.addedBy),recovery="";
+    if(legacyKind){
+     recovery+='<div class="att-recovery"><div class="id">'+e(uploader?"Recorded uploader: "+uploader:"Uploader email not recorded")+'</div>';
+     if(ad&&!locked){
+      var candidates=recoveryCandidates(r,legacyKind,a),same=candidates.filter(function(c){return c.sameDay});
+      if(candidates.length){
+       recovery+='<label class="fl" for="recovery-match-'+i+'">Link to original submission</label><div class="recovery-controls"><select class="in" id="recovery-match-'+i+'"><option value="">Select verified original update</option>'+candidates.map(function(c){
+        var label=(c.sameDay?"Same date · ":"")+(c.log.d||"Date not recorded")+" · "+actorName(c.log)+(isProgress(c.log)&&c.log.s?" · "+c.log.s:"");
+        return '<option value="'+c.index+'"'+(same.length===1&&c.sameDay?" selected":"")+'>'+e(label)+'</option>';
+       }).join("")+'</select><button class="btn" type="button" onclick="recoverLegacyLink('+i+',\''+legacyKind+'\')">Confirm &amp; link</button></div><div class="id">Check the original record before confirming. Matching dates alone are not proof.</div>';
+      }else recovery+='<div class="id">No original submission is available to link.</div>';
+     }
+     recovery+='</div>';
+    }else if(a.linkRecovery)recovery='<div class="att-recovery"><div class="id recovered-label">Historical link confirmed by IAD</div></div>';
+    return'<div class="att"><div class="att-main">'+SVG.link+'<div class="att-info"><b class="att-name" title="'+e(a.url||a.n||"")+'">'+e(a.n||a.url||"Supporting document")+'</b><div class="id">'+e(a.ms||"SharePoint")+(a.d?' · '+e(a.d):'')+'</div></div></div><div class="att-actions"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove link" aria-label="Remove evidence link" onclick="da('+i+')">'+SVG.close+'</button>':'')+'</div>'+recovery+'</div>';
  };
  var admAt=groups.iad,usrAt=groups.department;
- var listHtml=function(arr,empty){return arr.map(function(x){return attRow(x[0],x[1])}).join("")||(empty?'<div class="history-empty">'+e(empty)+'</div>':"")};
+ var listHtml=function(arr,empty,legacyKind){return arr.map(function(x){return attRow(x[0],x[1],legacyKind)}).join("")||(empty?'<div class="history-empty">'+e(empty)+'</div>':"")};
  var inputRow='<div class="row" style="margin-top:0"><input class="in" id="lu" type="url" placeholder="Optional: paste SharePoint link"></div>';
  var evAdmin=(canModifyAtt?inputRow+'<div style="margin-top:8px"><button class="btn" type="button" onclick="saveAdminInline(\'document\')">Save Supporting Document</button></div>':'')+listHtml(admAt,"No supporting documents from IAD yet.");
  html+='<div class="sec-card">'
@@ -2909,8 +3009,8 @@ function dr(){
 
    var progress=all.filter(isProgress),trail=all.concat(synTrail(r,all));
    var comments=all.filter(function(l){return isCmt(l)||!!commentFromDecision(l)}).map(function(l){return isCmt(l)?l:Object.assign({},l,{m:"Head of IAD Comment",s:"Comment",n:commentFromDecision(l)})});
-   var commentHistory=LH(comments,"No comments yet.",false,groups.unlinkedFeedback,"Earlier IAD Evidence");
-   var progressHistory=LH(progress,"No progress updates yet.",false,usrAt,"Earlier Evidence from Department");
+   var commentHistory=LH(comments,"No comments yet.",false,groups.unlinkedFeedback,"Earlier IAD Evidence","feedback");
+   var progressHistory=LH(progress,"No progress updates yet.",false,usrAt,"Earlier Evidence from Department","department");
    var commentCard='<div class="sec-card"><div class="sec-title"><span>'+(ad&&!locked||hod&&!locked||hodIt&&!locked?"Add IAD Comment":"Comments &amp; IAD Feedback")+'</span><span class="cnt">'+comments.length+' comment(s)</span></div>';
    if(ad&&!locked){
     commentCard+='<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl" for="inT">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl" for="inX">Note</label><textarea class="in" id="inX" rows="3" placeholder="Enter note..."></textarea></div></div>'
