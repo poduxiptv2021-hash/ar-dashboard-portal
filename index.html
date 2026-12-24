@@ -779,6 +779,16 @@ body.pg-rep .banner,body.pg-rep #sDash,body.pg-rep #s2{display:none!important}
  .tl-m{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
  .tl-t{color:var(--g4);font-weight:700}
  .progress-hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+ .history-empty{color:var(--mut);font-size:13px;padding:6px 0}
+ .tl-context{color:var(--mut);font-size:13px;margin-top:4px;font-weight:600}
+ .entry-evidence{margin-top:10px}
+ .entry-evidence-label{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px}
+ .entry-evidence .att{margin:0 0 6px}
+ .entry-evidence .att:last-child{margin-bottom:0}
+ .audit-trail .tl-h{gap:4px 10px}
+ .audit-trail .tl-d{white-space:normal}
+ .tl-m{overflow-wrap:anywhere}
+
  #toast{max-width:min(560px,calc(100vw - 32px));border-radius:12px;overflow-wrap:anywhere;white-space:normal}
  
 /* ===== v3: PHB font, timeline, clear status colours ===== */
@@ -1162,7 +1172,7 @@ var KEY="iar_v3",P="ADMIN",cur=null,inlineEditing=false,queueMode="active",looku
 var CFG={USERS_LIST_URL:"",
  TENANT_ID:"cc9afa77-5900-4c38-8262-c226c4c2e27d",
  CLIENT_ID:"33869e2e-8bac-4522-bf68-947e2055eb29",
- REDIRECT_URI:"ttps://poduxiptv2021-hash.github.io/ar-dashboard-portal/",
+ REDIRECT_URI:"https://auditregister.phb.com.my/",
  SP_SITE_ID:"https://phbcommy.sharepoint.com/sites/SSDProject-SharePoint",
  LIST_AUDIT_ID:"8448019c-4c4f-413e-8dad-6a214f36dd8b",
  LIST_USERS_ID:"cfe4c25a-2467-4e05-a2e6-6bed605eaec3",
@@ -1173,8 +1183,8 @@ var CFG={USERS_LIST_URL:"",
  F_DELETE_AUDIT:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/aab0f27fe3b34e0ea453d84e73d183f6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Gyca5_PdVuvvNxK8zD6-my9NeppS8ng1NSmv9I4zucE",
  F_LOAD_AUDITS:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/13/workflows/9f307d1051824ed995418800e63e1b6d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ecF8GXONXCPn1bMlhJqisMsALTP6Y8KSjBHy2JBXxns",
  F_UPLOAD_EVIDENCE:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/01/workflows/b1f92876fa874fa09f2b7c2ee265a804/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=h3bVow3X8zu6B4kBPQ35ZFKm2k8Tj88mAj_AE7N-Pfc",
- IA_PIC_EMAIL:"maslinda@phb.com.my",
- IA_BOSS_EMAIL:"yusrisuhaimi@phb.com.my",
+ IA_PIC_EMAIL:"haliza@phb.com.my",
+ IA_BOSS_EMAIL:"haliza@phb.com.my",
  FLOW_AUTH:"url",
  F_SUBMIT_IAD_CHECK:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/22/workflows/9f24bf36c14b41b4a8d9257b1d3f4f4a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6LFm6KOpN3gnJAri7Gton9QmppDPyeiPZzl-LclmqrA",
  F_ISSUE_DEPARTMENT:"https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/f70eded5dbe5411da01a11c5304a8e54/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T_Str5Jtm1HDw9Qnwb6dGuK0WN5ECDKYJgUFX5FuXUQ",
@@ -1249,19 +1259,64 @@ function trailTitle(l){var m=String(l&&l.m||""),n=String(l&&l.n||""),st=String(l
   if(/draft|saved by auditor/i.test(n+" "+st))return "Finding created as draft";
   return "Audit activity recorded";
  }
- if(isCmt(l))return "Comment added";
+ if(isCmt(l)){
+  if(/recommendation/i.test(m))return "IAD recommendation added";
+  if(/hod it/i.test(m))return "HOD IT comment added";
+  if(/head of iad|hod iad/i.test(m))return "Head of IAD comment added";
+  return "IAD comment added";
+ }
+ if(/evidence removed/i.test(m))return "Evidence link removed";
  return m||"Audit activity recorded";
 }
 function fmtIso(v){var d=new Date(v);return isNaN(d)?"Date not recorded":d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true})}
 function synTrail(r,all){
  var out=[],has=function(t){return all.some(function(l){return trailTitle(l)===t})},imp=all.some(function(l){return/import/i.test(String(l&&l.m||""))});
- if(isIssuedToDept(r)&&!has("Finding issued to department"))out.push({m:"Workflow",s:"Issued To Department",n:"Finding issued to department by IAD.",a:r.mk||"IAD / Admin",d:"Date not recorded"});
- if(!has("Finding created as draft")&&!imp)out.push({m:"Workflow",s:"Draft",n:"Finding created as draft by IAD / Admin.",a:r.mk||"IAD / Admin",d:r.cr?fmtIso(r.cr):"Date not recorded"});
+ if(isIssuedToDept(r)&&!has("Finding issued to department"))out.push({m:"Workflow",s:"Issued To Department",n:"Finding issued to department by IAD.",a:r.ck||"",d:"Date not recorded"});
+ if(!has("Finding created as draft")&&!imp)out.push({m:"Workflow",s:"Draft",n:"Finding created as draft by IAD / Admin.",a:r.mk||"",d:r.cr?fmtIso(r.cr):"Date not recorded"});
  return out}
 function latestCmt(r){return chronoLogs(Array.isArray(r.lg)?r.lg:[]).filter(isCmt).pop()}
-function grabLink(r){var el=g("lu");if(!el)return true;var u=el.value.trim();if(!u)return true;
- if(!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return false}
- r.at.push({n:u.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:u,addedBy:(U&&U.email)||"",addedRole:(U&&U.role)||""});el.value="";return true}
+function actorName(l){return String(l&&l.a||l&&l.byEmail||"").trim()||"Name not recorded"}
+function activityLine(l){
+ var title=trailTitle(l),actor=actorName(l);
+ return title+(/ by Head of /i.test(title)?" — ":" by ")+actor;
+}
+function newEntry(m,status,n){
+ var id=(typeof crypto!=="undefined"&&typeof crypto.randomUUID==="function")?crypto.randomUUID():"activity-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+ return {entryId:id,m:m,s:status,n:n,a:(U&&(U.name||U.email))||"",byEmail:(U&&U.email)||"",byRole:(U&&U.role)||"",d:stamp()};
+}
+function evidenceLink(r,url,entry){
+ if(!url)return;
+ r.at=r.at||[];
+ var a={n:url.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:localToday(),url:url,addedBy:(U&&U.email)||"",addedRole:(U&&U.role)||""};
+ if(entry)a.logId=entry.entryId;
+ r.at.push(a);
+}
+function readLink(id){
+ var el=g(id),u=el?el.value.trim():"";
+ if(u&&!/^https:\/\//i.test(u)){toast("Please paste a valid SharePoint https:// link");return null}
+ return u;
+}
+function grabLink(r){
+ var u=readLink("lu");if(u===null)return false;
+ evidenceLink(r,u,null);return true;
+}
+// Match only explicit IDs; older evidence contains just a date and cannot
+// reliably be assigned to an individual submission.
+function evidenceGroups(r,logs){
+ var valid=new Set(logs.filter(function(l){return l.entryId&&(isProgress(l)||isCmt(l)||!!commentFromDecision(l))}).map(function(l){return l.entryId}));
+ var out={linked:new Map(),department:[],iad:[],unlinkedFeedback:[]};
+ (r.at||[]).forEach(function(a,i){
+  if(!a||typeof a!=="object")return;
+  var pair=[a,i];
+  if(a.logId&&valid.has(a.logId)){
+   if(!out.linked.has(a.logId))out.linked.set(a.logId,[]);
+   out.linked.get(a.logId).push(pair);
+  }else if(String(a.addedRole||"").toUpperCase()==="USER")out.department.push(pair);
+  else if(a.logId)out.unlinkedFeedback.push(pair);
+  else out.iad.push(pair);
+ });
+ return out;
+}
 function depsOf(r){return String(r.dep||"").split(/\s*;\s*/).filter(function(x){return x&&x!=="-"})}
 function cs(r){return r.st==="Closed"?"Closed":(r.st==="Overdue"?"Overdue":"Outstanding")}
 var ABBR={"company secretarial":"CosecD","contract management":"CMD","procurement and vendor":"PVMD"};
@@ -1447,8 +1502,11 @@ function fitInputs(){
 
 function toggleInlineEdit(){
  var r=cur_();if(!r||!canEditNow(r))return;
+ var pending={};
+ ["lu","inT","inX","commentEvidence"].forEach(function(id){if(g(id))pending[id]=g(id).value});
  inlineEditing=!inlineEditing;
  dr();
+ Object.keys(pending).forEach(function(id){if(g(id))g(id).value=pending[id]});
  if(inlineEditing){
   setTimeout(function(){
    fitInputs();
@@ -1533,7 +1591,9 @@ async function wf(a){
  var r=cur_();
  if(!r){toast("Record not found.");return;}
  if(!r.spId||String(r.spId).trim()===""){toast("Cannot continue: SharePoint item ID (spId) is missing.");return;}
- if(!grabLink(r))return;
+ if(isAdminRole()&&["lu","inX","commentEvidence"].some(function(id){return g(id)&&g(id).value.trim()})){
+  toast("Please save your comment or evidence before continuing the workflow.");return;
+ }
  if(a==="cl_boss"&&!isHodIadRole()){toast("Only Head of IAD (HOD IAD) can approve final closure.");return;}
  if(a==="cl_boss"&&!isPendingHodIad(r)){toast("This finding has not been issued to the department yet.");return;}
  if(a==="return_hod"&&!(isHodIadRole()&&isPendingHodIad(r))){toast("Only the Head of IAD can return a finding that is pending approval.");return;}
@@ -1709,9 +1769,10 @@ async function postHodComment(){
  if(!txt){toast("Please enter a comment");return;}
  r.lg=r.lg||[];
  var roleTag=isHodIadRole()?"HOD IAD":"HOD IT";
- r.lg.push({m:roleTag+" Comment",s:"Comment",n:txt,a:U.name,d:stamp()});
- if(el)el.value="";
+ var prior=r.lg.slice();
+ r.lg.push(newEntry(roleTag+" Comment","Comment",txt));
  var ok=await upd("Comment added to audit trail","hod_comment",txt);
+ if(!ok)r.lg=prior;
 }
 
 async function extendOverdue(){
@@ -1788,40 +1849,42 @@ function applyInlineDomToRecord(r,silent){
  return changes;
 }
 
-async function saveAdminInline(){
+async function saveAdminInline(mode){
  var r=cur_();if(!r||!canEditNow(r))return;
- // Preserve the complete record so an unsuccessful update can be retried safely.
  var before=JSON.parse(JSON.stringify(r));
  var noteTxt=g("inX")?g("inX").value.trim():"";
  var noteType=g("inT")?g("inT").value:"Comment";
+ if(mode==="comment"&&!noteTxt){toast("Please enter an IAD comment or recommendation.");return;}
+ if(mode==="document"&&!(g("lu")&&g("lu").value.trim())){toast("Please paste a supporting document link.");return;}
+ var commentLink=readLink("commentEvidence");
+ if(commentLink===null)return;
+ if(commentLink&&!noteTxt){toast("Enter an IAD comment or recommendation to attach its evidence.");return;}
  if(!grabLink(r))return;
  var changes=applyInlineDomToRecord(r,false);
- var evidenceChanged=JSON.stringify(before.at||[])!==JSON.stringify(r.at||[]);
- if(evidenceChanged)changes.push("Supporting evidence link added");
+ if(JSON.stringify(before.at||[])!==JSON.stringify(r.at||[]))changes.push("Supporting evidence link added");
+ r.lg=r.lg||[];
  if(noteTxt){
   var line="["+new Date().toDateString()+"] "+noteTxt;
   if(noteType==="Recommendation")r.rec=(r.rec&&r.rec!=="-"?r.rec+"\n":"")+line;
   else r.rm=(r.rm&&r.rm!=="-"?r.rm+"\n":"")+line;
-  r.lg=r.lg||[];
-  r.lg.push({m:"IAD "+noteType,s:"Comment",n:noteTxt,a:(U&&U.name)||"IAD Admin",d:stamp()});
+  var entry=newEntry("IAD "+noteType,"Comment",noteTxt);
+  r.lg.push(entry);
+  evidenceLink(r,commentLink,entry);
  }
  if(!changes.length&&!noteTxt){inlineEditing=false;dr();toast("No changes made");return;}
- var who=(U&&U.name)||"IAD Admin",whoEmail=(U&&U.email)||"";
  var detail=changes.join("\n");
- r.lg=r.lg||[];
- if(changes.length)r.lg.push({m:"IAD Admin Edit",s:"Finding changes",n:detail,a:who+(whoEmail?" ("+whoEmail+")":""),d:stamp()});
- // Comments and field edits use distinct events; email stays in Power Automate.
+ if(changes.length)r.lg.push(newEntry("IAD Admin Edit","Finding changes",detail));
  var eventName=changes.length?"admin_edit":"iad_note";
  var ok=await spUpdate(r,eventName,detail||(noteType+": "+noteTxt));
  if(!ok){
   Object.keys(before).forEach(function(k){r[k]=before[k]});
-  inlineEditing=true;dr();
+  // Keep the comment, evidence and form fields in place for a retry.
   toast("Changes were not saved. Check IAD - Update Audit Finding run history.");
   return;
  }
  clearDetailDraft();inlineEditing=false;
  rd();dr();
- toast("Admin changes saved and added to the audit trail");
+ toast(noteTxt?"IAD comment saved and recorded in the audit trail":"Admin changes saved and added to the audit trail");
 }
 
 async function lg(){
@@ -1832,9 +1895,10 @@ async function lg(){
  if(link&&!/^https:\/\//i.test(link)){toast("Evidence link must start with https://");return false;}
  var before=JSON.parse(JSON.stringify(r));
  var month=g("lm")?g("lm").value:"Update",status=g("ls")?g("ls").value:"On Track";
- if(link){r.at=r.at||[];r.at.push({n:link.replace(/^https:\/\//i,"").slice(0,65),ms:"SharePoint",sz:"link",d:new Date().toISOString().slice(0,10),url:link,addedBy:(U&&U.email)||"",addedRole:"USER"});}
  r.lg=r.lg||[];
- r.lg.push({m:"Monthly Progress Update",s:month+" · "+status,n:n||(link?"Supporting evidence submitted.":""),a:(U&&U.name)||"Finding Owner",d:stamp()});
+ var entry=newEntry("Monthly Progress Update",month+" · "+status,n||(link?"Supporting evidence submitted.":""));
+ r.lg.push(entry);
+ evidenceLink(r,link,entry);
  var details=month+" ("+status+"): "+(n||"Supporting evidence submitted.");
  var ok=await spUpdate(r,"monthly_update",details);
  if(!ok){
@@ -2462,7 +2526,7 @@ function op(id){cur=id;inlineEditing=false;dr();show("ov");restoreDetailDraft();
 function draftKey(kind,id){return "iar_draft_"+kind+"_"+String((U&&U.email)||"guest").toLowerCase()+"_"+(id||"new")}
 function saveDetailDraft(){
  if(!cur)return false;
- var ids=["hodCommentInput","ln","lm","ls","lu","inX","inT","extDueInput","extReasonInput"];
+ var ids=["hodCommentInput","ln","lm","ls","lu","inX","inT","commentEvidence","extDueInput","extReasonInput"];
  var vals={};ids.forEach(function(id){var el=g(id);if(el&&el.value)vals[id]=el.value});
  if(inlineEditing){["ed_dep","ed_own","ed_oe","ed_st","ed_cy","ed_dl","ed_due","ed_lk","ed_im","ed_t","ed_iss","ed_rec","ed_rm"].forEach(function(id){var el=g(id);if(el)vals[id]=el.value});vals._editing=true}
  var k=draftKey("detail",cur);
@@ -2512,17 +2576,23 @@ function dr(){
 
  var o=g("dr").querySelector(".db"),y=o?o.scrollTop:0;
  var all=chronoLogs(Array.isArray(r.lg)?r.lg.filter(function(l){return l&&typeof l==="object"}):[]).reverse();
- var LH=function(a,em,c){return '<div class="tl'+(c?' '+c:'')+'">'+(a.length?a.map(function(l){
-  var progress=isProgress(l),comment=isCmt(l)||String(l.m||'')==='Head of IAD Comment';
-  var actor=String(l.a||'').trim()||'Unknown user';
-  var title=progress?'Monthly progress submitted by '+actor:(comment?'IAD feedback added by '+actor:trailTitle(l));
-  // The actual narrative remains saved in MonthlyLog. The timeline shows an action summary only.
-  var context=progress?String(l.s||'').trim():'';
-  return '<div><div class="tl-h"><b>'+e(title)+'</b><span class="tl-d"> · '+e(l.d||'-')+'</span></div>'
-   +(context?'<div class="tl-m">'+e(context)+'</div>':'')
-   +(!progress&&!comment&&l.n?'<div class="tl-m">'+e(l.n)+'</div>':'')
-   +(!progress&&!comment?'<div class="tl-t">'+e(actor)+'</div>':'')+'</div>';
- }).join(''):'<div style="color:var(--mut)">'+em+'</div>')+'</div>'};
+ var groups=evidenceGroups(r,all);
+ var LH=function(a,em,summary){
+  if(!a.length)return '<div class="history-empty">'+e(em)+'</div>';
+  return '<div class="tl'+(summary?' sys audit-trail':'')+'">'+a.map(function(l){
+   var context="";
+   if(!summary){
+    if(isProgress(l)&&l.s)context+='<div class="tl-context">'+e(l.s)+'</div>';
+    if(l.n)context+='<div class="tl-m">'+e(l.n)+'</div>';
+    var links=groups.linked.get(l.entryId)||[];
+    if(links.length)context+='<div class="entry-evidence"><div class="entry-evidence-label">'+(isProgress(l)?"Evidence from Department": "Supporting Evidence")+' · '+links.length+' link(s)</div>'+listHtml(links,"")+'</div>';
+   }else if(!isProgress(l)&&!isCmt(l)&&!commentFromDecision(l)&&/admin edit|iad edit|extension/i.test(String(l.m||""))&&l.n){
+    // Preserve unique field-change and extension details, but never duplicate progress or comments.
+    context+='<div class="tl-m">'+e(l.n)+'</div>';
+   }
+   return '<div><div class="tl-h"><b>'+e(activityLine(l))+'</b><span class="tl-d">'+e(l.d||"Date not recorded")+'</span></div>'+context+'</div>';
+  }).join("")+'</div>';
+ };
  var hasExt=(r.ex||0)>0;
  var secNum=1;
  var html='';
@@ -2618,7 +2688,6 @@ function dr(){
   ?'<textarea class="in" id="ed_iss" rows="3">'+e(r.iss==="-"?"":r.iss)+'</textarea>'
   :'<div class="box" style="white-space:pre-wrap">'+linkify(r.iss)+'</div>';
  var issTools=canEditSec2?'<div style="margin-top:6px"><button class="btn" type="button" onclick="insIssLink()">+ Insert link in open issue</button></div>':"";
- 
  var recBody=canEditSec2
   ?'<textarea class="in" id="ed_rec" rows="3">'+e(r.rec==="-"?"":r.rec)+'</textarea>'
   :'<div class="box" style="white-space:pre-wrap">'+e(r.rec)+'</div>';
@@ -2626,59 +2695,54 @@ function dr(){
   ?'<textarea class="in" id="ed_rm" rows="2">'+e(r.rm==="-"?"":r.rm)+'</textarea>'
   :'<div class="box" style="white-space:pre-wrap;font-style:italic">'+e(r.rm)+'</div>';
 
- var canModifyAtt=(ad||usr)&&!locked;
+ var canModifyAtt=ad&&!locked;
  var attRow=function(a,i){
     var safeUrl=/^https?:\/\//i.test(a.url||"")?e(a.url):"#";
-    var canRemoveLink=ad&&!locked||(usr&&!locked&&a.addedRole==="USER"&&String(a.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
+    var canRemoveLink=ad&&!locked||(usr&&!locked&&String(a.addedRole||"").toUpperCase()==="USER"&&String(a.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
     return'<div class="att"><div style="display:flex;align-items:center;gap:10px">'+SVG.link+'<div><b>'+e(a.n)+'</b><div class="id">'+e(a.ms||"SharePoint")+' · '+e(a.d)+'</div></div></div><div style="display:flex;gap:6px"><a class="btn p" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer">View '+SVG.extLink+'</a>'+(canRemoveLink?'<button class="btn" type="button" title="Remove link" onclick="da('+i+')">'+SVG.close+'</button>':'')+'</div></div>';
  };
- var admAt=[],usrAt=[];(r.at||[]).forEach(function(a,i){(a.addedRole==="USER"?usrAt:admAt).push([a,i])});
- var listHtml=function(arr,empty){return arr.map(function(x){return attRow(x[0],x[1])}).join("")||'<div style="color:var(--mut);margin-top:8px">'+empty+'</div>'};
- var inputRow='<div class="row" style="margin-top:0"><input class="in" id="lu" placeholder="Optional: paste SharePoint link (saved when you submit)"></div>';
- var evAdmin=(ad&&canModifyAtt?inputRow:'')+listHtml(admAt,"No supporting documents from IAD yet.");
- var evUser=(usr&&canModifyAtt?inputRow:'')+listHtml(usrAt,"No evidence added yet (optional).");
+ var admAt=groups.iad,usrAt=groups.department;
+ var listHtml=function(arr,empty){return arr.map(function(x){return attRow(x[0],x[1])}).join("")||(empty?'<div class="history-empty">'+e(empty)+'</div>':"")};
+ var inputRow='<div class="row" style="margin-top:0"><input class="in" id="lu" type="url" placeholder="Optional: paste SharePoint link"></div>';
+ var evAdmin=(canModifyAtt?inputRow+'<div style="margin-top:8px"><button class="btn" type="button" onclick="saveAdminInline(\'document\')">Save Supporting Document</button></div>':'')+listHtml(admAt,"No supporting documents from IAD yet.");
+ var legacyDepartment=usrAt.length?'<h4>Earlier Evidence from Department · '+usrAt.length+' link(s)</h4><p class="progress-hint">These existing links are not associated with a specific progress update.</p>'+listHtml(usrAt,""):"";
+ var legacyFeedback=groups.unlinkedFeedback.length?'<h4>Unlinked Feedback Evidence</h4>'+listHtml(groups.unlinkedFeedback,""):"";
  html+='<div class="sec-card">'
   +'<div class="sec-title"><span>'+(secNum++)+'. Finding Information</span>'+sec2Badge+'</div>'
   +titleEditRow
   +'<h4 style="margin-top:'+(canEditSec2?"6px":"0")+'">Description &amp; Issue</h4>'+issBody+issTools
   +'<h4>Supporting Documents (from IAD) · '+admAt.length+' link(s)</h4>'+evAdmin
-  
   +'<h4>Recommendations Made</h4>'+recBody
   +'<h4>IAD Remarks</h4>'+rmBody
  +'</div>';
 
    var progress=all.filter(isProgress),trail=all.concat(synTrail(r,all));
-   var comments=all.filter(function(l){return isCmt(l)||!!commentFromDecision(l)}).map(function(l){return isCmt(l)?l:Object.assign({},l,{m:"Head of IAD Comment",n:commentFromDecision(l)})});
-   var commentHistory=LH(comments,"No comments yet."),progressHistory=LH(progress,"No progress updates yet.");
-   if(ad){
-    html+='<div class="sec-card"><div class="sec-title"><span>Add IAD Comment</span><span class="cnt">'+comments.length+' comment(s)</span></div>'
-     +'<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl">Note</label><input class="in" id="inX" placeholder="Enter note..."></div></div>'
-     +'<h4>Comments &amp; IAD Feedback</h4>'+commentHistory+'</div>';
+   var comments=all.filter(function(l){return isCmt(l)||!!commentFromDecision(l)}).map(function(l){return isCmt(l)?l:Object.assign({},l,{m:"Head of IAD Comment",s:"Comment",n:commentFromDecision(l)})});
+   var commentHistory=LH(comments,"No comments yet.")+legacyFeedback;
+   var progressHistory=LH(progress,"No progress updates yet.")+legacyDepartment;
+   var commentCard='<div class="sec-card"><div class="sec-title"><span>'+(ad&&!locked||hod&&!locked||hodIt&&!locked?"Add IAD Comment":"Comments &amp; IAD Feedback")+'</span><span class="cnt">'+comments.length+' comment(s)</span></div>';
+   if(ad&&!locked){
+    commentCard+='<div class="row" style="margin-top:0"><div style="max-width:190px;flex:none"><label class="fl" for="inT">Type</label><select class="in" id="inT"><option>Comment</option><option>Recommendation</option></select></div><div><label class="fl" for="inX">Note</label><textarea class="in" id="inX" rows="3" placeholder="Enter note..."></textarea></div></div>'
+     +'<label class="fl" style="margin-top:12px" for="commentEvidence">Supporting evidence (optional)</label><input class="in" id="commentEvidence" type="url" placeholder="Paste SharePoint link">'
+     +'<div style="margin-top:10px"><button class="btn p" type="button" onclick="saveAdminInline(\'comment\')">'+(inlineEditing?"Save Changes &amp; Comment":"Add Comment")+'</button></div><h4>Comments &amp; IAD Feedback</h4>';
    }else if(hodIt&&!locked){
-    html+='<div class="sec-card"><div class="sec-title"><span>Add IAD Comment</span><span class="cnt">'+comments.length+' comment(s)</span></div>'
-     +'<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding..."><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div>'
-     +'<h4>Comments &amp; IAD Feedback</h4>'+commentHistory+'</div>';
+    commentCard+='<div class="row" style="margin-top:0"><input class="in" id="hodCommentInput" placeholder="Add comment for this finding..."><button class="btn" type="button" style="flex:none" onclick="postHodComment()">Add Comment</button></div><h4>Comments &amp; IAD Feedback</h4>';
    }else if(hod&&!locked){
-    html+='<div class="sec-card"><div class="sec-title"><span>Add IAD Comment</span><span class="cnt">'+comments.length+' comment(s)</span></div>'
-     +'<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Enter your comment before rejecting or approving closure."></textarea>'
-     +'<h4>Comments &amp; IAD Feedback</h4>'+commentHistory+'</div>';
-   }else if(usr&&!locked){
-    html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>'
-     +'<h4 class="h4-first">Submit monthly progress</h4>'
+    commentCard+='<label class="fl">Your comment</label><textarea class="in" id="hodCommentInput" rows="3" style="width:100%;resize:vertical" placeholder="Enter your comment before rejecting or approving closure."></textarea><h4>Comments &amp; IAD Feedback</h4>';
+   }
+   commentCard+=commentHistory+'</div>';
+   var progressCard='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>';
+   if(usr&&!locked){
+    progressCard+='<h4 class="h4-first">Submit monthly progress</h4>'
      +'<div class="row" style="margin-top:0"><div><label class="fl">Reporting month</label><select class="in" id="lm">'+monthOpts()+'</select></div><div><label class="fl">Progress status</label><select class="in" id="ls"><option>On Track</option><option>In Progress</option><option>Delayed</option><option>Completed</option></select></div></div>'
      +'<div style="margin-top:12px"><label class="fl">Actions taken &amp; progress update</label><textarea class="in" id="ln" rows="4" placeholder="Enter progress narrative and key milestones..."></textarea></div>'
-     +'<h4>Supporting Evidence (your links) · '+usrAt.length+' link(s)</h4>'+evUser
-     +'<p class="progress-hint">Your update and link are saved together when you click Submit Update.</p>'
-     +'<h4>Monthly progress history</h4>'+progressHistory+'</div>';
+     +'<label class="fl" style="margin-top:12px" for="lu">Evidence from Department (optional)</label>'+inputRow
+     +'<p class="progress-hint">Your progress and evidence link are saved together when you click Submit Update.</p>'
+     +'<h4>Monthly progress history</h4>';
    }
-   if(usr){
-    if(locked)html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span></div><h4>Evidence from Department · '+usrAt.length+' link(s)</h4>'+listHtml(usrAt,"No evidence submitted by the department yet.")+'<h4>Monthly progress history</h4>'+progressHistory+'</div>';
-    html+='<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span><span class="cnt">'+comments.length+' comment(s)</span></div>'+commentHistory+'</div>';
-   }else{
-    html+='<div class="sec-card"><div class="sec-title"><span>3. Monthly Progress Update</span><span class="cnt">'+progress.length+' update(s)</span></div>'+'<h4>Evidence from Department · '+usrAt.length+' link(s)</h4>'+listHtml(usrAt,"No evidence submitted by the department yet.")+'<h4>Monthly progress history</h4>'+progressHistory+'</div>';
-    if(locked)html+='<div class="sec-card"><div class="sec-title"><span>Comments &amp; IAD Feedback</span></div>'+commentHistory+'</div>';
-   }
-   html+='<div class="sec-card"><div class="sec-title" id="secTrail"><span>4. Full Audit Trail &amp; Updates</span><span>'+trail.length+' record(s)</span></div>'+LH(trail,"No audit activities recorded yet.","sys")+'</div>';
+   progressCard+=progressHistory+'</div>';
+   html+=(usr?progressCard+commentCard:commentCard+progressCard);
+   html+='<div class="sec-card"><div class="sec-title" id="secTrail"><span>4. Full Audit Trail &amp; Updates</span><span class="cnt">'+trail.length+' record(s)</span></div>'+LH(trail,"No audit activities recorded yet.",true)+'</div>';
  var leftBtns=[];
  if(ad&&!locked){
   leftBtns.push('<button class="btn" type="button" onclick="del()" style="color:var(--danger);border-color:#fecaca">Delete</button>');
@@ -2727,11 +2791,13 @@ async function upd(m,notificationEvent="update",notificationDetails=""){
 async function da(i){
  var r=cur_();if(!r||r.st==="Closed"||isHodIadRole()||isHodItRole())return;
  var item=(r.at||[])[i];if(!item)return;
- var permitted=isAdminRole()||(isUserRole()&&item.addedRole==="USER"&&String(item.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
+ var permitted=isAdminRole()||(isUserRole()&&String(item.addedRole||"").toUpperCase()==="USER"&&String(item.addedBy||"").toLowerCase()===String((U&&U.email)||"").toLowerCase());
  if(!permitted){toast("This evidence is locked. Only IAD Admin can remove it.");return;}
- var old=r.at.slice();r.at.splice(i,1);
+ var old=r.at.slice(),prior=(r.lg||[]).slice();r.at.splice(i,1);
+ r.lg=r.lg||[];
+ r.lg.push(newEntry("Evidence Removed",item.addedRole==="USER"?"Department evidence":"IAD evidence","Evidence link removed."));
  var ok=await spUpdate(r,"evidence_removed","Evidence link removed by "+((U&&U.name)||"user"));
- if(!ok){r.at=old;toast("Removal not confirmed");return;}
+ if(!ok){r.at=old;r.lg=prior;toast("Removal not confirmed");return;}
  rd();dr();toast("Evidence link removed.");
 }
 
