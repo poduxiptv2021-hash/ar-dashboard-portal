@@ -861,6 +861,8 @@ body{font-weight:500;letter-spacing:0}
  .history-timeline .entry-evidence .att{padding:10px 12px;gap:10px}
  .history-timeline .entry-evidence .att-main{flex-basis:100%}
 }
+.s-Updated{background:#e0f2fe;color:#075985;border:1px solid #9bddf0}
+.dh .pill.s-Updated{background:#e0f2fe;color:#075985}
 </style>
 </head>
 <body>
@@ -992,6 +994,7 @@ body{font-weight:500;letter-spacing:0}
           <option>Extended</option>
           <option>Overdue</option>
           <option>Rejected</option>
+          <option>Updated</option>
           <option value="Closed">Resolved (Closed)</option>
         </select>
         <select class="in" id="fd" onchange="rd()"></select>
@@ -1010,7 +1013,7 @@ body{font-weight:500;letter-spacing:0}
               <th>Risk</th>
               <th>Due Date</th>
               <th>Links</th>
-              <th>Comment</th>
+              <th>Last Update</th>
             </tr>
           </thead>
           <tbody id="tb"></tbody>
@@ -1206,7 +1209,7 @@ var KEY="iar_v3",P="ADMIN",cur=null,inlineEditing=false,queueMode="active",looku
 var CFG={USERS_LIST_URL:"",
  TENANT_ID:"cc9afa77-5900-4c38-8262-c226c4c2e27d",
  CLIENT_ID:"33869e2e-8bac-4522-bf68-947e2055eb29",
- REDIRECT_URI:"https://poduxiptv2021-hash.github.io/ar-dashboard-portal/",
+ REDIRECT_URI:"https://auditregister.phb.com.my/",
  SP_SITE_ID:"https://phbcommy.sharepoint.com/sites/SSDProject-SharePoint",
  LIST_AUDIT_ID:"8448019c-4c4f-413e-8dad-6a214f36dd8b",
  LIST_USERS_ID:"cfe4c25a-2467-4e05-a2e6-6bed605eaec3",
@@ -2021,6 +2024,7 @@ async function lg(){
  var entry=newEntry("Monthly Progress Update",month+" · "+status,n||(link?"Supporting evidence submitted.":""));
  r.lg.push(entry);
  evidenceLink(r,link,entry);
+ r.st="Updated";
  var details=month+" ("+status+"): "+(n||"Supporting evidence submitted.");
  var ok=await spUpdate(r,"monthly_update",details);
  if(!ok){
@@ -2094,7 +2098,7 @@ function dashHtml(){
  var card=function(cls,t,pill,n,sub){return'<div class="dc'+cls+'"><div class="dt"><span>'+t+'</span><span class="dp">'+pill+'</span></div><div class="dn">'+n+'</div><div class="ds">'+sub+'</div></div>'};
  var h='<div class="dcards">'
   +card("","Total Audit Findings","All findings",T,"Outstanding "+O.length+" · Resolved "+RS.length)
-  +card("","Open Issues","Active Attention",'<span style="color:#172F4B">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
+  +card("","Open Issues","Active Attention",'<span style="color:#172F4B">'+O.length+'</span>',"Open "+cnt(O,"Open")+" · Updated "+cnt(O,"Updated")+" · In Progress "+cnt(O,"In Progress")+" · Extended "+cnt(O,"Extended")+" · Rejected "+cnt(O,"Rejected"))
   +card(" red","Overdue Findings",OV.length?"Requires Immediate Action":"On Track",'<span style="color:#b91c1c">'+OV.length+'</span>',"Past due date · action required")
   +card("","Resolved &amp; Closed","Approved &amp; Closed",'<span style="color:#51920A">'+RS.length+'</span>',"Closed findings in view");
  if(isUserRole())h+='<div class="dc"><div class="dt"><span>Closure Rate</span></div><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="dring sm" style="background:conic-gradient(#51920A '+(pct*3.6)+'deg,#dfe8d3 0)"><span>'+pct+'%</span></div><div class="ds" style="border:0;padding:0">'+RS.length+' of '+T+' resolved</div></div></div>';
@@ -2457,7 +2461,7 @@ function boot(){fillDeps();g("lgn").style.display="grid";var m=missing();g("lNot
 
 var D=[];function sv(){}function g(i){return document.getElementById(i)}
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function sc(s){return"s-"+s.replace(" ","-")}
+function sc(s){return"s-"+String(s).replace(/\s+/g,"-")}
 function pill(s){s=String(s==null?"":s);return'<span class="pill '+e(sc(s))+'">'+e(displayStatus(s))+'</span>'}
 function rk(l,i){var h=l==="High"||i==="High",m=l==="Medium"||i==="Medium";return'<span class="dot" style="background:'+(h?"#b91c1c":m?"#d97706":"#51920A")+'"></span>'+l[0]+" / "+i[0]}
 function toast(m){var t=g("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},Math.max(2800,String(m).length*75))}
@@ -2658,7 +2662,7 @@ function rd(){
  var pages=Math.max(1,Math.ceil(L.length/20));if(PG>=pages)PG=pages-1;if(PG<0)PG=0;
  g("tb").innerHTML=L.slice(PG*20,PG*20+20).map(function(r){
   var stg=isPrivilegedViewer()?(' '+stageBadgeHtml(r)):(isUserRole()?scopeBadge(r):"");
-  return'<tr class="r" data-id="'+e(r.id)+'"><td><div class="t">'+e(r.t)+'</div><div class="id">'+e(r.id)+stg+(r.sync===false?' <span style="color:#b45309;display:inline-flex;align-items:center;gap:3px">'+SVG.warn+' not confirmed</span>':'')+'</div></td><td style="white-space:nowrap"><b>'+e(r.cy)+'</b></td><td><div class="cl">'+e(r.iss)+'</div></td><td>'+e(r.dep)+'</td><td>'+e(r.own)+'</td><td>'+pill(r.st)+'</td><td style="white-space:nowrap">'+rk(r.lk,r.im)+'</td><td style="white-space:nowrap">'+e(fmtDue(r))+'</td><td><span style="display:inline-flex;align-items:center;gap:5px">'+SVG.link+' '+r.at.length+'</span></td><td style="max-width:220px">'+(function(c){return c?'<div class="cl">'+e(String(c.n||"").slice(0,80))+(String(c.n||"").length>80?"…":"")+'</div><div class="id">'+e(c.a||"-")+' · '+e(c.d||"")+'</div>':'-'})(latestCmt(r))+'</td></tr>';
+  return'<tr class="r" data-id="'+e(r.id)+'"><td><div class="t">'+e(r.t)+'</div><div class="id">'+e(r.id)+stg+(r.sync===false?' <span style="color:#b45309;display:inline-flex;align-items:center;gap:3px">'+SVG.warn+' not confirmed</span>':'')+'</div></td><td style="white-space:nowrap"><b>'+e(r.cy)+'</b></td><td><div class="cl">'+e(r.iss)+'</div></td><td>'+e(r.dep)+'</td><td>'+e(r.own)+'</td><td>'+pill(r.st)+'</td><td style="white-space:nowrap">'+rk(r.lk,r.im)+'</td><td style="white-space:nowrap">'+e(fmtDue(r))+'</td><td><span style="display:inline-flex;align-items:center;gap:5px">'+SVG.link+' '+r.at.length+'</span></td><td style="max-width:220px">'+(function(c){return c?'<div class="cl">'+e(activityLine(c))+'</div><div class="id">'+e(c.d||"")+'</div>':'-'})(chronoLogs(Array.isArray(r.lg)?r.lg:[]).pop())+'</td></tr>';
  }).join("")||'<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:36px">No tickets match your current view or filters.</td></tr>';
  if(isUserRole()){
   var si=g("scopeInfo");if(!si){si=document.createElement("div");si.id="scopeInfo";g("tb").closest(".tw").insertAdjacentElement("beforebegin",si)}
